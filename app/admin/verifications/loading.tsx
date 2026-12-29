@@ -1,0 +1,5 @@
+import { ChartSkeleton, StatsCardSkeleton, Loading, PageHeaderSkeleton } from "@/components/shared/skeletons";
+
+export default function PageLoading() {
+  return <Loading><PageHeaderSkeleton /><div className="space-y-6"><StatsCardSkeleton /><ChartSkeleton /></div></Loading>;
+}

@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { AccountSettings } from "@/components/dashboard/account-settings";
+import { LanguageMenu } from "@/components/layout/app-nav";
+import { PageHeader, Panel } from "@/components/shared/page";
+import { requirePageActor } from "@/lib/auth/session";
+import { translator } from "@/lib/i18n/dictionaries";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const actor = await requirePageActor("candidate");
+  const t = translator(actor.locale);
+  return (
+    <>
+      <PageHeader title={t("nav.settings")} />
+      <div className="max-w-2xl space-y-6">
+        <Panel title={t("common.language")}><p className="mb-4 text-muted-foreground">Changes navigation, headings, statuses and claim summaries in your dashboard. Longer explanations are in English. IDs and signatures always stay as they are.</p><LanguageMenu className="border border-input" /></Panel>
+        <AccountSettings deletes="Your identity, sessions, evidence and sharing permissions are erased. Signed cards are revoked and detached from you, so old links show a revoked card without saying whose it was." />
+      </div>
+    </>
+  );
+}

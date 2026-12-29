@@ -1,0 +1,38 @@
+import { ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EmptyState, PageHeader } from "@/components/shared/page";
+import { DemoTag } from "@/components/shared/status";
+import { Button } from "@/components/ui/button";
+import { requirePageActor } from "@/lib/auth/session";
+import { formatDateTime } from "@/lib/format";
+import { listChecks, requirePageOrg, type CheckRow } from "@/services/employer";
+
+export const metadata: Metadata = { title: "Verified cards" };
+
+export default async function VerifiedPage() {
+  const actor = await requirePageActor("recruiter");
+  const org = await requirePageOrg(actor);
+  const { list } = await listChecks(actor, org.id, 1, 500);
+  const latest = new Map<string, CheckRow>();
+  for (const c of list) if (!latest.has(c.card_id)) latest.set(c.card_id, c); // newest first
+  const valid = [...latest.values()].filter((c) => c.result === "valid" && c.skill_cards);
+  return (
+    <>
+      <PageHeader title="Verified cards" lead="Cards that were valid when your organisation last opened them. Open one to check it again now." />
+      {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover">Discover candidates</Link></Button>}>Open any card and its signature is checked.</EmptyState> : (
+        <ul className="divide-y rounded-lg border">
+          {valid.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">{c.skill_cards!.title}{c.skill_cards!.is_demo && <DemoTag />}</p>
+                <p className="text-sm text-muted-foreground">Version {c.version}. Valid when checked {formatDateTime(c.created_at)}</p>
+              </div>
+              <Button asChild size="sm" variant="outline"><Link href={`/employer/cards/${c.card_id}`} aria-label={`Check ${c.skill_cards!.title} again`}>Check again</Link></Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

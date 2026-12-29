@@ -1,0 +1,29 @@
+import { UserSearch } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EmptyState, PageHeader } from "@/components/shared/page";
+import { DemoTag } from "@/components/shared/status";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { requirePageActor } from "@/lib/auth/session";
+import { formatDateTime, humanise } from "@/lib/format";
+import { listReviewers } from "@/services/admin/service";
+
+export const metadata: Metadata = { title: "Reviewers" };
+
+export default async function ReviewersPage() {
+  const list = await listReviewers(await requirePageActor("admin"));
+  return (
+    <>
+      <PageHeader title="Reviewers" lead="Appeals need a second reviewer, so keep at least two active." actions={<Button asChild variant="outline"><Link href="/admin/users">Assign reviewers</Link></Button>} />
+      {list.length === 0 ? <EmptyState icon={UserSearch} title="No reviewers">Give someone the reviewer role under Users and roles.</EmptyState> : (
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader><TableRow><TableHead>Reviewer</TableHead><TableHead>Status</TableHead><TableHead>Open cases</TableHead><TableHead>Decisions</TableHead><TableHead>Last decision</TableHead><TableHead><span className="sr-only">Action</span></TableHead></TableRow></TableHeader>
+            <TableBody>{list.map((r) => <TableRow key={r.id}><TableCell><span className="flex items-center gap-2 font-mono text-xs text-ink">{r.handle}{r.is_demo && <DemoTag />}</span></TableCell><TableCell>{humanise(r.status)}</TableCell><TableCell>{r.active}</TableCell><TableCell>{r.decisions}</TableCell><TableCell>{r.last ? formatDateTime(r.last) : "None yet"}</TableCell><TableCell className="text-right"><Button asChild size="sm" variant="outline"><Link href={`/admin/users?q=${r.handle}`} aria-label={`Manage ${r.handle}`}>Manage</Link></Button></TableCell></TableRow>)}</TableBody>
+          </Table>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,88 @@
+# Database
+
+The definitions are in `supabase/migrations`. This page explains how they fit together.
+
+## Access model
+
+- Every table in `public` has row level security. `anon` and `authenticated` may only read, and only the rows a policy allows. They have no insert, update or delete rights.
+- Every write goes through a function that only `service_role` may call. The first argument, `p_actor`, comes from the verified session on the server, never from the request body. The function checks the person's role and ownership again.
+- Identity is a separate table that only its owner can read directly. Employers get it only from `get_authorised_identity`, which checks the grant, returns only the shared fields and records the access in the same transaction.
+- An unknown card and a card without access give the same answer, so IDs cannot be tested.
+
+## Tables
+
+### People and organisations
+
+| Table | Contents | Who can read |
+|---|---|---|
+| `profiles` | Public reference (`XS-...`), headline, language, status | Owner, administrator |
+| `candidate_identities` | Name, email, phone, location, college | Owner only |
+| `user_roles` | One row per role. Only an administrator can add reviewer or administrator | Owner, administrator |
+| `employer_organisations` | Organisation and its confirmation status | Confirmed ones: signed-in users. Others: members, administrator, and candidates they contacted |
+| `employer_members` | Who belongs to an organisation | Members, administrator |
+
+### Sessions and evidence
+
+| Table | Contents | Who can read |
+|---|---|---|
+| `session_sources` | Where sessions come from, and whether the source is synthetic | Signed-in users |
+| `candidate_sessions` | Title, times, status, agreed event types | Owner |
+| `session_consents` | Every consent and refusal, with purpose and notice version | Owner |
+| `session_events` | Cleaned events: type, time, counts, result. No code, messages or arguments | Owner. Assigned reviewer and permitted employers for linked events |
+| `workflow_runs` | Steps and provider of each run | Owner |
+
+A refused consent writes a consent row and no events.
+
+### Claims and review
+
+| Table | Contents |
+|---|---|
+| `skill_claims` | Claim, English and Marathi summaries, outcome, limitations |
+| `claim_evidence_links` | Which event supports which claim, and in what role |
+| `authenticity_flags` | Pattern, confidence, innocent explanation, next step |
+| `claim_contexts` | What the candidate added, or that they declined |
+| `review_cases` | One case per question, with the assigned reviewer |
+| `reviewer_decisions` | Decisions with reasons. Cannot be edited |
+| `appeals` | Appeals. A different reviewer must decide them |
+
+### Cards
+
+| Table | Contents |
+|---|---|
+| `skill_cards` | Current state, listing, expiry, revocation |
+| `skill_card_versions` | Content, signed payload, hash, signature, key ID |
+| `signing_public_keys` | Public keys: active, retired or revoked. Readable by everyone |
+| `card_share_links` | Hash of each link token. The token itself is not stored |
+
+### Sharing
+
+| Table | Contents |
+|---|---|
+| `access_requests` | What an employer asked for and the answer |
+| `employer_access_grants` | One employer, one card, the shared fields and an end date |
+| `identity_access_events` | Who opened which identity fields, and when |
+
+### Operations
+
+`skill_categories`, `skills`, `notifications`, `audit_logs`, `verification_events`, `system_settings`, `rate_limits`.
+
+## Rules the database enforces
+
+| Rule | How |
+|---|---|
+| A signed version cannot be changed or deleted | Trigger `guard_version` |
+| Audit entries cannot be changed or deleted | Trigger `append_only` |
+| Decisions cannot be changed | Trigger `append_only` |
+| A public key's value cannot be replaced | Trigger `guard_key` |
+| Registration gives only the candidate or recruiter role | Trigger `on_auth_user_created` |
+
+A person with full control of the database could switch these triggers off. The signature covers that case: the changed record no longer matches it, and the check reports "Signature invalid". A browser test does exactly this.
+
+## Signing
+
+1. The approved content becomes a JSON payload. It has no identity fields.
+2. RFC 8785 gives it one exact text form.
+3. SHA-256 gives `payload_hash`.
+4. Ed25519 signs the text from step 2 with the server's private key.
+
+A check repeats steps 2 and 3, compares the hash, verifies the signature with the registered public key, then looks at expiry and revocation.

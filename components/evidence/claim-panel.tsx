@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { CreateCardButton } from "@/components/cards/create-card-button";
+import { EvidenceTrack } from "@/components/cards/evidence-track";
+import { Completeness } from "@/components/evidence/completeness";
+import { ContextForm } from "@/components/evidence/context-form";
+import { FlagList } from "@/components/evidence/flag-list";
+import { SummaryText } from "@/components/evidence/summary-text";
+import { OutcomeStatus } from "@/components/shared/status";
+import { Button } from "@/components/ui/button";
+import type { Translate } from "@/lib/i18n/dictionaries";
+import { buildContent } from "@/services/cards/content";
+import type { ClaimDetail } from "@/services/evidence/queries";
+
+export function ClaimPanel({ claim, t, defaultExpiry, caseId }: { claim: ClaimDetail; t: Translate; defaultExpiry: number; caseId?: string }) {
+  const card = claim.skill_cards.find((c) => c.status !== "revoked");
+  const narrowed = claim.claim_text !== claim.drafted_text;
+  const waiting = claim.outcome === "needs_context" && claim.context_status !== "provided";
+  return (
+    <article className="rounded-lg border bg-card" aria-label={claim.title}>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
+        <h2 className="text-lg font-semibold tracking-tight">{claim.title}</h2>
+        <OutcomeStatus outcome={claim.outcome} t={t} />
+      </div>
+      <div className="space-y-7 p-5">
+        <div>
+          <p className="max-w-prose text-ink">{claim.claim_text}</p>
+          {narrowed && <p className="mt-2 max-w-prose text-sm text-muted-foreground">Withdrawn wording: <s>{claim.drafted_text}</s></p>}
+          <SummaryText en={claim.summary_en} mr={claim.summary_mr} />
+        </div>
+        <div><h3 className="mb-3 text-sm font-semibold">{t("claim.evidence")}</h3><EvidenceTrack evidence={buildContent(claim).evidence} /></div>
+        {claim.missing_item && (
+          <div className="rounded-md border border-gold/30 bg-gold-soft px-4 py-3">
+            <p className="text-sm font-medium text-gold">{t("claim.missing")}</p>
+            <p className="mt-0.5 text-ink">{claim.missing_item}</p>
+          </div>
+        )}
+        {claim.authenticity_flags.length > 0 && claim.outcome === "flagged" && <FlagList flags={claim.authenticity_flags} />}
+        <div><h3 className="mb-3 text-sm font-semibold">{t("claim.why")}</h3><Completeness checks={claim.checks} /></div>
+        <div className="border-l-2 border-gold/50 pl-3.5 text-sm"><h3 className="font-semibold">{t("claim.limits")}</h3><ul className="mt-1 space-y-1 text-muted-foreground">{claim.limitations.map((l) => <li key={l}>{l}</li>)}</ul></div>
+        {waiting && claim.context_status !== "declined" && <ContextForm claimId={claim.id} />}
+        {claim.outcome === "needs_context" && claim.context_status === "declined" && <p className="text-sm text-muted-foreground">You declined to add context. That is not held against you, and the claim stays unverified.</p>}
+        {claim.context_status === "provided" && claim.outcome === "needs_context" && <p className="text-sm text-muted-foreground">Your context is with a reviewer.</p>}
+        {claim.outcome === "flagged" && claim.context_status === "none" && <ContextForm claimId={claim.id} canDecline={false} />}
+      </div>
+      {(card || caseId || claim.outcome !== "rejected") && (
+        <div className="flex flex-wrap gap-2 border-t bg-surface px-5 py-3.5">
+          {card ? <Button asChild><Link href={`/dashboard/cards/${card.id}`}>Open card</Link></Button> : claim.outcome !== "rejected" && <CreateCardButton claimId={claim.id} defaultExpiry={defaultExpiry} supported={claim.outcome === "supported"} label={t("cards.create")} />}
+          {caseId && <Button asChild variant="outline"><Link href={`/dashboard/reviews/${caseId}`}>Open review</Link></Button>}
+        </div>
+      )}
+    </article>
+  );
+}
