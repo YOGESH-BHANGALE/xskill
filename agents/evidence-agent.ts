@@ -1,3 +1,4 @@
+import { ISSUES } from "./vocabulary";
 import type { ClaimCandidate, EvidenceRef, EvidenceReport, SessionEvent, SessionTask } from "./types";
 
 /**
@@ -39,7 +40,8 @@ export function runEvidenceAgent(events: SessionEvent[], task: SessionTask): Evi
   if (missing.length === 0 && failing && passing) {
     const testEdits = events.filter((e) => e.type === "code_edit" && e.data.target === "test" && e.seq < failing.seq);
     const core = chain.filter((c) => c.role !== "supporting");
-    if (testEdits.length > 0) {
+    // A whole automated check passing does not show that the edited test was the one that mattered.
+    if (testEdits.length > 0 && !ISSUES[task.issueCode]?.wholeCheck) {
       candidates.push({
         key: "testing",
         targetTestId: task.targetTestId,

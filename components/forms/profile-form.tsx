@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useAction } from "@/hooks/use-action";
 import { useTranslator } from "@/lib/i18n/client";
 import { profileSchema } from "@/lib/validation/schemas";
+import { T } from "@/lib/i18n/text";
 
 type Values = z.input<typeof profileSchema>;
 export function ProfileForm({ initial, email }: { initial: Values; email: string }) {
@@ -19,11 +20,11 @@ export function ProfileForm({ initial, email }: { initial: Values; email: string
   return (
     <form method="post" noValidate className="max-w-2xl space-y-8" onSubmit={form.handleSubmit((v) => run("/api/profile", { body: v }, { success: "Profile saved" }))}>
       <section className="space-y-5 rounded-lg border p-5">
-        <div><h2 className="font-semibold">Shown to employers</h2><p className="text-sm text-muted-foreground">Appears next to your cards. Leave out anything that identifies you.</p></div>
+        <div><h2 className="font-semibold"><T>Shown to employers</T></h2><p className="text-sm text-muted-foreground"><T>Appears next to your cards. Leave out anything that identifies you.</T></p></div>
         <Field id="headline" label="Headline" optional error={e.headline?.message}>{(p) => <Input {...p} placeholder="Backend work, APIs and testing" {...form.register("headline")} />}</Field>
       </section>
       <section className="space-y-5 rounded-lg border p-5">
-        <div><h2 className="font-semibold">Private identity</h2><p className="text-sm text-muted-foreground">Stored separately. An employer sees a field only if you share that field with them.</p></div>
+        <div><h2 className="font-semibold"><T>Private identity</T></h2><p className="text-sm text-muted-foreground"><T>Stored separately. An employer sees a field only if you share that field with them.</T></p></div>
         <Field id="full_name" label={t("identity.full_name")} optional error={e.full_name?.message}>{(p) => <Input {...p} autoComplete="name" {...form.register("full_name")} />}</Field>
         <Field id="email" label={t("identity.email")} hint="Used to sign in.">{(p) => <Input {...p} value={email} readOnly className="bg-surface" />}</Field>
         <div className="grid gap-5 sm:grid-cols-2">

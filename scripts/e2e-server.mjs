@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { startFakeGitHub } from "../tests/helpers/fake-github.mjs";
 import { readEnv } from "./local-stack/env.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,7 +22,7 @@ for (const s of ["SIGINT", "SIGTERM"]) process.on(s, stop);
 stack.on("exit", (code) => { app?.kill(); process.exit(code ?? 0); });
 
 await new Promise((ready) => stack.stdout.on("data", (d) => { process.stdout.write(d); if (String(d).includes("Local stack ready")) ready(); }));
-const env = { ...process.env, ...readEnv(path.join(root, ".env.e2e.local")), NEXT_DIST_DIR: ".next-e2e", NODE_ENV: "production" };
+const env = { ...process.env, ...readEnv(path.join(root, ".env.e2e.local")), NEXT_DIST_DIR: ".next-e2e", NODE_ENV: "production", GITHUB_API_URL: (await startFakeGitHub(3299)).url };
 const run = (args) => new Promise((ok, fail) => spawn(process.execPath, args, { cwd: root, env, stdio: "inherit" }).on("exit", (c) => (c === 0 ? ok() : fail(new Error(`${args[0]} exited with ${c}`)))));
 try {
   await Promise.all([run([tsx, "--conditions=react-server", "scripts/seed-demo.ts"]), process.argv.includes("--no-build") ? null : run([next, "build"])]);

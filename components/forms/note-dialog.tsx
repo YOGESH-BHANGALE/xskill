@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
+import { T } from "@/lib/i18n/text";
 
 /** One question, one text answer, one request. Used for corrections, revocations and appeals. */
 export function NoteDialog({ trigger, title, description, label, field, path, extra, confirm, success, min = 0, max, destructive }: {
@@ -20,13 +21,13 @@ export function NoteDialog({ trigger, title, description, label, field, path, ex
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <form method="post" className="space-y-5" onSubmit={(e) => { e.preventDefault(); void run(path, { body: { ...extra, [field]: text } }, { success, onSuccess: () => { setOpen(false); setText(""); } }); }}>
-          <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle><T>{title}</T></DialogTitle><DialogDescription><T>{description}</T></DialogDescription></DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor={`note-${field}`}>{label}</Label>
+            <Label htmlFor={`note-${field}`}><T>{label}</T></Label>
             <Textarea id={`note-${field}`} value={text} maxLength={max} onChange={(e) => setText(e.target.value)} aria-describedby={min ? `note-${field}-hint` : undefined} />
-            {min > 0 && <p id={`note-${field}-hint`} className="text-sm text-muted-foreground">At least {min} characters.</p>}
+            {min > 0 && <p id={`note-${field}-hint`} className="text-sm text-muted-foreground"><T>{`At least ${min} characters.`}</T></p>}
           </div>
-          <DialogFooter><PendingButton type="submit" variant={destructive ? "destructive" : "default"} pending={pending} disabled={short}>{confirm}</PendingButton></DialogFooter>
+          <DialogFooter><PendingButton type="submit" variant={destructive ? "destructive" : "default"} pending={pending} disabled={short}><T>{confirm}</T></PendingButton></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

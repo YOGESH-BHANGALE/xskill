@@ -171,13 +171,13 @@ describe("AI wording is constrained", () => {
 
 describe("session sources", () => {
   it("the synthetic adapter hands over consented types only", async () => {
-    expect(new Set((await syntheticAdapter.fetchEvents("demo-genuine", ["test_run"])).map((e) => e.type))).toEqual(new Set(["test_run"]));
-    expect(await syntheticAdapter.fetchEvents("demo-genuine", [])).toEqual([]);
+    expect(new Set((await syntheticAdapter.fetchEvents("demo-genuine", ["test_run"], "candidate")).map((e) => e.type))).toEqual(new Set(["test_run"]));
+    expect(await syntheticAdapter.fetchEvents("demo-genuine", [], "candidate")).toEqual([]);
   });
   it("the Rings adapter says it is not connected and never returns data", async () => {
     expect(ringsAdapter.connection().state).toBe("not_connected");
     await expect(ringsAdapter.listSessions("x")).rejects.toMatchObject({ code: "source_not_connected" });
-    await expect(ringsAdapter.fetchEvents("x", ["test_run"])).rejects.toMatchObject({ code: "source_not_connected" });
+    await expect(ringsAdapter.fetchEvents("x", ["test_run"], "candidate")).rejects.toMatchObject({ code: "source_not_connected" });
   });
 });
 

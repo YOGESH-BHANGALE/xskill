@@ -1,5 +1,6 @@
 import { ClipboardCheck, FileSignature, FolderOpen, ListChecks, ScanLine, ShieldCheck, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { T } from "@/lib/i18n/text";
 
 export const STEPS: { icon: LucideIcon; who: "Candidate" | "Xskill" | "Recruiter"; title: string; body: string }[] = [
   { icon: FolderOpen, who: "Candidate", title: "Selects a work session", body: "Only titles and times are listed at this point. No events have been read." },
@@ -21,9 +22,9 @@ export function ProcessDiagram() {
           {i < STEPS.length - 1 && <span aria-hidden className={cn("absolute top-11 left-[21px] h-[calc(100%-2.75rem)] w-px bg-input", i === STEPS.length - 2 && "md:hidden")} />}
           <span className="grid size-11 shrink-0 place-items-center rounded-full border border-input bg-background text-ink"><s.icon className="size-5" aria-hidden /></span>
           <div className="pt-0.5">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="font-mono">{i + 1}</span><span className={cn("rounded-sm px-1.5 py-0.5 text-xs font-medium", WHO[s.who])}>{s.who}</span></p>
-            <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
-            <p className="mt-1 text-muted-foreground">{s.body}</p>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="font-mono">{i + 1}</span><span className={cn("rounded-sm px-1.5 py-0.5 text-xs font-medium", WHO[s.who])}><T>{s.who}</T></span></p>
+            <h3 className="mt-1 text-lg font-semibold"><T>{s.title}</T></h3>
+            <p className="mt-1 text-muted-foreground"><T>{s.body}</T></p>
           </div>
         </li>
       ))}

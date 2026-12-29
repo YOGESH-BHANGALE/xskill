@@ -10,6 +10,8 @@ import { ResultStatus } from "@/components/shared/status";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { getExampleCard } from "@/lib/example";
+import { visitorLocale } from "@/lib/i18n/server";
+import { T } from "@/lib/i18n/text";
 
 const FAQ = [
   ["Does a valid signature prove that the person did the work?", "No. It proves that the record has not changed since the issuer signed it. The evidence shows what happened in a session. It does not independently prove who was at the keyboard, and every card says so."],
@@ -17,26 +19,28 @@ const FAQ = [
   ["Does AI decide whether my skill is verified?", "No. Fixed rules check the evidence, and a person looks at anything the rules cannot settle. AI may help phrase the summary. Wording that mentions something outside the evidence is refused."],
   ["What happens if I am flagged by mistake?", "A flag is a question, not a verdict. You see the exact reason and events, you can add context, and a reviewer decides. If you disagree, a different reviewer handles your appeal."],
   ["Can an employer see my name or college?", "Not unless you grant it to that employer, field by field. You can set an end date or switch it off at any time. College is never used in search or ranking."],
-  ["Is Xskill connected to Rings or other live tools?", "Not yet. This release runs on clearly labelled synthetic sessions. The connection point for Rings is ready, but no live link exists and the product does not claim one."],
+  ["Which tools can Xskill read from?", "GitHub, for public repositories you own. There are also clearly labelled synthetic sessions to practise with. Rings is not connected: the connection point is ready, but no live link exists."],
 ] as const;
 
 export default async function HomePage() {
   const { payload, record, check } = await getExampleCard();
   const status = <ResultStatus result={check.valid ? "valid" : "invalid_signature"} />;
+  // The signed claim keeps its original wording. Marathi readers also get the stored Marathi summary.
+  const marathi = (await visitorLocale()) === "mr" && <p className="mt-2 text-muted-foreground">{payload.summary.mr}</p>;
   return (
     <>
       <section className="bg-ink text-white">
         <Container className="grid items-center gap-12 pt-14 pb-20 lg:grid-cols-[1fr_1.05fr] lg:pt-20 lg:pb-28">
           <div>
-            <h1 className="text-[2.6rem] leading-[1.06] font-semibold tracking-[-0.03em] text-white sm:text-6xl">Your Skills Should Be Proven, Not Just Claimed.</h1>
-            <p className="mt-6 max-w-lg text-lg text-white/75">Xskill turns evidence from a real work session into a signed skill card. A recruiter can check it in under a minute, and your name stays private until you share it.</p>
+            <h1 className="text-[2.6rem] leading-[1.06] font-semibold tracking-[-0.03em] text-white sm:text-6xl"><T>Your Skills Should Be Proven, Not Just Claimed.</T></h1>
+            <p className="mt-6 max-w-lg text-lg text-white/75"><T>Xskill turns evidence from a real work session into a signed skill card. A recruiter can check it in under a minute, and your name stays private until you share it.</T></p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-[#2fb984] text-ink hover:bg-[#48c896]"><Link href="/register">Get Started<ArrowRight aria-hidden /></Link></Button>
-              <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link href="/how-it-works">See How It Works</Link></Button>
+              <Button asChild size="lg" className="bg-[#2fb984] text-ink hover:bg-[#48c896]"><Link href="/register"><T>Get Started</T><ArrowRight aria-hidden /></Link></Button>
+              <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link href="/how-it-works"><T>See How It Works</T></Link></Button>
             </div>
           </div>
           <Settle>
-            <SkillRecord title={payload.title} claim={payload.claim} evidence={payload.evidence} issuer={payload.issuer} status={status} verified={check.valid} version={payload.version} issuedAt={payload.issuedAt} hash={record.payloadHash} identity="Hidden" synthetic />
+            <SkillRecord title={payload.title} claim={payload.claim} summary={marathi} evidence={payload.evidence} issuer={payload.issuer} status={status} verified={check.valid} version={payload.version} issuedAt={payload.issuedAt} hash={record.payloadHash} identity="Hidden" synthetic />
           </Settle>
         </Container>
       </section>
@@ -67,25 +71,25 @@ export default async function HomePage() {
           { icon: EyeOff, title: "Per-employer access", body: "Employer A can see your email while Employer B sees only the card." },
           { icon: History, title: "A record of every look", body: "The privacy centre lists which employer viewed which details, and when." },
         ]} />
-        <Button asChild variant="link" className="mt-4 h-auto px-0 text-base"><Link href="/security">Read the security model<ArrowRight aria-hidden /></Link></Button>
+        <Button asChild variant="link" className="mt-4 h-auto px-0 text-base"><Link href="/security"><T>Read the security model</T><ArrowRight aria-hidden /></Link></Button>
       </Section>
 
       <Section title="Three possible outcomes" lead="Incomplete or unusual evidence is never presented as verified."><OutcomeTable /></Section>
 
       <Section tone="soft" title="What a recruiter sees" lead="The full example card, with its limits, and the path from skill to signature.">
-        <SkillRecord title={payload.title} claim={payload.claim} evidence={payload.evidence} issuer={payload.issuer} status={status} verified={check.valid} version={payload.version} issuedAt={payload.issuedAt} hash={record.payloadHash} identity="Hidden" limitations={payload.limitations} synthetic headingLevel="h3" />
+        <SkillRecord title={payload.title} claim={payload.claim} summary={marathi} evidence={payload.evidence} issuer={payload.issuer} status={status} verified={check.valid} version={payload.version} issuedAt={payload.issuedAt} hash={record.payloadHash} identity="Hidden" limitations={payload.limitations} synthetic headingLevel="h3" />
         <div className="mt-6 rounded-lg border bg-card p-5">
           <EvidenceGraph skills={["API Debugging", "Retry Handling"]} title={payload.title} evidence={payload.evidence} signed={{ version: payload.version, hash: record.payloadHash }} />
         </div>
-        <p className="mt-4 text-sm text-muted-foreground">This card was built from an invented session by the same code the product uses, then signed with a temporary key and checked. <Link href="/demo" className="font-medium text-primary underline underline-offset-4">Try changing one field</Link> to see the check fail.</p>
+        <p className="mt-4 text-sm text-muted-foreground"><T>This card was built from an invented session by the same code the product uses, then signed with a temporary key and checked. </T><Link href="/demo" className="font-medium text-primary underline underline-offset-4"><T>Try changing one field</T></Link><T> to see the check fail.</T></p>
       </Section>
 
       <Section title="Questions people ask">
         <Accordion type="single" collapsible className="max-w-3xl">
           {FAQ.map(([q, a]) => (
             <AccordionItem key={q} value={q}>
-              <AccordionTrigger className="py-4 text-base">{q}</AccordionTrigger>
-              <AccordionContent className="max-w-prose pb-5 text-base text-muted-foreground">{a}</AccordionContent>
+              <AccordionTrigger className="py-4 text-base"><T>{q}</T></AccordionTrigger>
+              <AccordionContent className="max-w-prose pb-5 text-base text-muted-foreground"><T>{a}</T></AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

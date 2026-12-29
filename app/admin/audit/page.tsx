@@ -6,6 +6,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { pageNumber } from "@/lib/validation/schemas";
 import { ADMIN_PAGE, listAudit } from "@/services/admin/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -20,16 +21,16 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
       <AdminSearch action="/admin/audit" value={q} label="Action, such as card.signed" />
       <div className="rounded-lg border">
         <Table>
-          <TableHeader><TableRow><TableHead>When</TableHead><TableHead>Action</TableHead><TableHead>By</TableHead><TableHead>Subject</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead><T>When</T></TableHead><TableHead><T>Action</T></TableHead><TableHead><T>By</T></TableHead><TableHead><T>Subject</T></TableHead><TableHead><T>Details</T></TableHead></TableRow></TableHeader>
           <TableBody>
             {list.map((a) => (
               <TableRow key={a.id}>
-                <TableCell>{formatDateTime(a.created_at)}</TableCell><TableCell className="font-mono text-xs text-ink">{a.action}</TableCell><TableCell className="font-mono text-xs">{a.actor_id ? a.actor_id.slice(0, 8) : "system"}</TableCell>
-                <TableCell className="text-xs">{a.entity_type.replaceAll("_", " ")} <span className="font-mono">{a.entity_id?.slice(0, 20)}</span></TableCell>
+                <TableCell><T>{formatDateTime(a.created_at)}</T></TableCell><TableCell className="font-mono text-xs text-ink">{a.action}</TableCell><TableCell className="font-mono text-xs">{a.actor_id ? a.actor_id.slice(0, 8) : "system"}</TableCell>
+                <TableCell className="text-xs"><T>{a.entity_type.replaceAll("_", " ")}</T> <span className="font-mono">{a.entity_id?.slice(0, 20)}</span></TableCell>
                 <TableCell className="max-w-md min-w-56 font-mono text-xs break-all whitespace-normal text-muted-foreground">{Object.keys(a.metadata).length ? JSON.stringify(a.metadata) : ""}</TableCell>
               </TableRow>
             ))}
-            {list.length === 0 && <TableRow><TableCell colSpan={5} className="py-8 text-center text-muted-foreground">No entries match.</TableCell></TableRow>}
+            {list.length === 0 && <TableRow><TableCell colSpan={5} className="py-8 text-center text-muted-foreground"><T>No entries match.</T></TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

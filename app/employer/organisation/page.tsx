@@ -5,6 +5,7 @@ import { DemoTag } from "@/components/shared/status";
 import { requirePageActor } from "@/lib/auth/session";
 import { humanise } from "@/lib/format";
 import { getOrganisation } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Organisation profile" };
 const STATUS = { pending: "Waiting for an administrator to confirm it.", verified: "Confirmed. You can search and ask for access.", suspended: "Suspended by an administrator." };
@@ -19,7 +20,7 @@ export default async function OrganisationPage() {
       ) : (
         <Panel title={org.name}>
           <Definition items={[{ label: "Status", value: humanise(org.status) }, { label: "Website", value: org.website ?? "Not set" }, { label: "Industry", value: org.industry ?? "Not set" }, { label: "Description", value: org.description ?? "Not set" }]} />
-          <p className="mt-5 text-sm text-muted-foreground">Only the owner of the organisation can change these details.</p>
+          <p className="mt-5 text-sm text-muted-foreground"><T>Only the owner of the organisation can change these details.</T></p>
         </Panel>
       )}
     </>

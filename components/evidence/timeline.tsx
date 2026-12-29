@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { EventRow } from "@/services/evidence/queries";
 import type { EventType } from "@/types/domain";
 import { CircleCheck, CircleHelp } from "lucide-react";
+import { T } from "@/lib/i18n/text";
 
 export const EVENT_ICON: Record<EventType, LucideIcon> = {
   session_marker: CirclePlay, error_observed: Bug, debug_inspection: ScanSearch, code_edit: Pencil, test_run: FlaskConical, command_run: Terminal, version_commit: GitCommitHorizontal, idle: Hourglass,
@@ -40,12 +41,12 @@ export function EvidenceTimeline({ events, links, t }: { events: EventRow[]; lin
             <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto]">
               <div className="min-w-0">
                 <p className="font-medium text-ink">{t(`event.${e.event_type}`)}</p>
-                <p className="text-sm text-muted-foreground">{describeEvent(e.event_type, e.data)}</p>
-                {claims.length > 0 && <p className="mt-0.5 text-sm">Linked to {claims.map((c) => c.title).join(", ")}</p>}
+                <p className="text-sm text-muted-foreground"><T>{describeEvent(e.event_type, e.data)}</T></p>
+                {claims.length > 0 && <p className="mt-0.5 text-sm"><T>Linked to </T><T>{claims.map((c) => c.title).join(", ")}</T></p>}
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-end">
                 <p className="font-mono text-xs text-muted-foreground"><span>{e.external_event_id}</span> · #{e.seq} · {formatTime(e.occurred_at)}</p>
-                {claims.length > 0 ? (flagged ? <Status tone="info" icon={CircleHelp}>Questioned</Status> : <Status tone="good" icon={CircleCheck}>Accepted</Status>) : <span className="text-xs text-muted-foreground">Processed, not linked</span>}
+                {claims.length > 0 ? (flagged ? <Status tone="info" icon={CircleHelp}><T>Questioned</T></Status> : <Status tone="good" icon={CircleCheck}><T>Accepted</T></Status>) : <span className="text-xs text-muted-foreground"><T>Processed, not linked</T></span>}
               </div>
             </div>
           </li>

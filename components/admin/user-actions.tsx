@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAction } from "@/hooks/use-action";
 import type { Role } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 const ROLES: { role: Role; label: string; help: string }[] = [
   { role: "candidate", label: "Candidate", help: "Own sessions and cards" },
@@ -20,19 +21,19 @@ export function UserActions({ id, email, roles, status, self }: { id: string; em
   const suspend = status === "active";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button size="sm" variant="outline" aria-label={`Manage ${email}`}>Manage</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size="sm" variant="outline" aria-label={`Manage ${email}`}><T>Manage</T></Button></DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle className="break-all">{email}</DialogTitle><DialogDescription>Changes apply at once and are written to the audit log.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle className="break-all">{email}</DialogTitle><DialogDescription><T>Changes apply at once and are written to the audit log.</T></DialogDescription></DialogHeader>
         <fieldset disabled={pending} className="divide-y border-y">
-          <legend className="sr-only">Roles</legend>
+          <legend className="sr-only"><T>Roles</T></legend>
           {ROLES.map((r) => (
             <label key={r.role} className="flex cursor-pointer items-center gap-3 py-3">
               <Checkbox checked={roles.includes(r.role)} disabled={pending || (self && r.role === "admin")} aria-label={r.label} onCheckedChange={(on) => run("/api/admin", { body: { action: "set_role", userId: id, role: r.role, grant: on === true } }, { success: on === true ? `${r.label} role given` : `${r.label} role removed` })} />
-              <span><span className="block text-sm font-medium text-ink">{r.label}</span><span className="block text-sm text-muted-foreground">{r.help}</span></span>
+              <span><span className="block text-sm font-medium text-ink"><T>{r.label}</T></span><span className="block text-sm text-muted-foreground"><T>{r.help}</T></span></span>
             </label>
           ))}
         </fieldset>
-        {!self && <PendingButton variant={suspend ? "destructive" : "outline"} pending={pending} onClick={() => run("/api/admin", { body: { action: "set_user_status", userId: id, status: suspend ? "suspended" : "active" } }, { success: suspend ? "Account suspended" : "Account active again", onSuccess: () => setOpen(false) })}>{suspend ? "Suspend account" : "Reactivate account"}</PendingButton>}
+        {!self && <PendingButton variant={suspend ? "destructive" : "outline"} pending={pending} onClick={() => run("/api/admin", { body: { action: "set_user_status", userId: id, status: suspend ? "suspended" : "active" } }, { success: suspend ? "Account suspended" : "Account active again", onSuccess: () => setOpen(false) })}><T>{suspend ? "Suspend account" : "Reactivate account"}</T></PendingButton>}
       </DialogContent>
     </Dialog>
   );

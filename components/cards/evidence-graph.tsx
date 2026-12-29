@@ -1,4 +1,7 @@
+"use client";
+
 import type { CardEvidence } from "@/types/domain";
+import { useTr } from "@/lib/i18n/text";
 
 interface Node { id: string; col: number; label: string; sub?: string; tone: string }
 const COLS = ["Skill", "Claim", "Evidence", "Test result", "Signed card"];
@@ -14,15 +17,16 @@ function wrap(s: string, n: number): string[] {
 
 /** Shows why a skill is claimed: skill, claim, events, test results, signed record. */
 export function EvidenceGraph({ skills, title, evidence, signed }: { skills: string[]; title: string; evidence: CardEvidence[]; signed: { version: number; hash: string } | null }) {
+  const tr = useTr();
   const seen = new Set<string>();
   const events = [...evidence].sort((a, b) => a.seq - b.seq).filter((e) => !seen.has(e.eventId) && seen.add(e.eventId)).slice(0, 10);
   const tests = events.filter((e) => e.result);
   const nodes: Node[] = [
-    ...skills.map((s) => ({ id: `s:${s}`, col: 0, label: s, tone: "var(--cyan)" })),
-    { id: "claim", col: 1, label: title, tone: "var(--ink)" },
-    ...events.map((e) => ({ id: `e:${e.eventId}`, col: 2, label: e.eventId, sub: e.type.replaceAll("_", " "), tone: e.role === "flagged" ? "var(--gold)" : "var(--muted-foreground)" })),
-    ...tests.map((e) => ({ id: `t:${e.eventId}`, col: 3, label: `${e.testId} ${e.result === "pass" ? "passed" : "failed"}`, sub: `from ${e.eventId}`, tone: e.result === "pass" ? "var(--primary)" : "var(--destructive)" })),
-    { id: "card", col: 4, label: signed ? `Version ${signed.version}` : "Not signed", sub: signed ? signed.hash.slice(0, 12) : undefined, tone: signed ? "var(--primary)" : "var(--input)" },
+    ...skills.map((s) => ({ id: `s:${s}`, col: 0, label: tr(s), tone: "var(--cyan)" })),
+    { id: "claim", col: 1, label: tr(title), tone: "var(--ink)" },
+    ...events.map((e) => ({ id: `e:${e.eventId}`, col: 2, label: e.eventId, sub: tr(e.type.replaceAll("_", " ")), tone: e.role === "flagged" ? "var(--gold)" : "var(--muted-foreground)" })),
+    ...tests.map((e) => ({ id: `t:${e.eventId}`, col: 3, label: tr(`${e.testId} ${e.result === "pass" ? "passed" : "failed"}`), sub: tr(`from ${e.eventId}`), tone: e.result === "pass" ? "var(--primary)" : "var(--destructive)" })),
+    { id: "card", col: 4, label: tr(signed ? `Version ${signed.version}` : "Not signed"), sub: signed ? signed.hash.slice(0, 12) : undefined, tone: signed ? "var(--primary)" : "var(--input)" },
   ];
   const rows = Math.max(...COLS.map((_, c) => nodes.filter((n) => n.col === c).length));
   const height = TOP + rows * (NODE_H + GAP);
@@ -41,8 +45,8 @@ export function EvidenceGraph({ skills, title, evidence, signed }: { skills: str
   ];
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Evidence graph, scrollable">
-      <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full min-w-[590px]" role="img" aria-label={`${title}: ${skills.join(", ")}. Supported by ${events.map((e) => e.eventId).join(", ")}. ${signed ? `Signed as version ${signed.version}.` : "Not signed."}`}>
-        {COLS.map((c, i) => <text key={c} x={x(i)} y={14} fontSize={14} fill="var(--muted-foreground)">{c}</text>)}
+      <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full min-w-[590px]" role="img" data-no-translate aria-label={`${tr(title)}: ${skills.map(tr).join(", ")}. ${tr("Supported by")} ${events.map((e) => e.eventId).join(", ")}. ${tr(signed ? `Signed as version ${signed.version}.` : "Not signed.")}`}>
+        {COLS.map((c, i) => <text key={c} x={x(i)} y={14} fontSize={14} fill="var(--muted-foreground)">{tr(c)}</text>)}
         {edges.map(([a, b], i) => {
           const [p, q] = [at.get(a)!, at.get(b)!];
           const [x1, y1, x2, y2] = [p.x + NODE_W, p.y + NODE_H / 2, q.x, q.y + NODE_H / 2];

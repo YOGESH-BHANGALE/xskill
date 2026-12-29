@@ -1,11 +1,12 @@
 import { Check, X } from "lucide-react";
 import { CopyButton } from "@/components/shared/copy-button";
 import type { SignatureCheck } from "@/lib/crypto/signing";
+import { T } from "@/lib/i18n/text";
 
 function Hex({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-muted-foreground"><T>{label}</T></dt>
       <dd className="mt-1 flex items-start gap-2"><code className="min-w-0 flex-1 font-mono text-xs leading-5 break-all text-ink">{value}</code><span className="no-print"><CopyButton iconOnly value={value} label={`Copy ${label}`} /></span></dd>
     </div>
   );
@@ -20,7 +21,7 @@ export function SignatureDetails({ check, record }: { check: SignatureCheck; rec
   return (
     <div className="space-y-5 text-sm">
       <ul className="space-y-2">
-        {rows.map((r) => <li key={r.yes} className="flex gap-2.5">{r.ok ? <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> : <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />}<span className={r.ok ? "" : "font-medium text-destructive"}>{r.ok ? r.yes : r.no}</span></li>)}
+        {rows.map((r) => <li key={r.yes} className="flex gap-2.5">{r.ok ? <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> : <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />}<span className={r.ok ? "" : "font-medium text-destructive"}><T>{r.ok ? r.yes : r.no}</T></span></li>)}
       </ul>
       <dl className="space-y-4 border-t pt-4"><Hex label="Payload hash" value={record.payloadHash} /><Hex label="Signature" value={record.signature} /><Hex label="Key ID" value={record.keyId} /></dl>
     </div>

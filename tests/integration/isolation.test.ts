@@ -25,7 +25,7 @@ beforeAll(async () => {
 const TABLES = [
   "profiles", "candidate_identities", "user_roles", "employer_members", "candidate_sessions", "session_consents", "session_events", "workflow_runs", "skill_claims",
   "claim_evidence_links", "authenticity_flags", "claim_contexts", "skill_cards", "skill_card_versions", "card_share_links", "access_requests", "employer_access_grants",
-  "identity_access_events", "review_cases", "reviewer_decisions", "appeals", "notifications", "audit_logs", "verification_events", "system_settings",
+  "identity_access_events", "review_cases", "reviewer_decisions", "appeals", "notifications", "audit_logs", "verification_events", "system_settings", "connected_accounts",
 ];
 
 describe("row level security", () => {

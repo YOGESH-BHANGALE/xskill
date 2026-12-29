@@ -31,11 +31,14 @@ async function guard(work: () => Promise<FormResult>): Promise<FormResult> {
   }
 }
 
+const rememberLocale = async (value: string) => (await cookies()).set("locale", value, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+
 /** Where to go after signing in: the page that was asked for, or the person's own area. */
 async function landing(next?: string) {
   const asked = safeNext(next);
-  if (asked !== "/home") return asked;
   const actor = await getActor();
+  if (actor) await rememberLocale(actor.locale); // the account's language wins over the visitor's
+  if (asked !== "/home") return asked;
   if (!actor) throw new AppError(403, "forbidden", "This account is suspended. Contact the administrator.");
   return homeFor(actor);
 }
@@ -123,7 +126,7 @@ export async function signOut(scope: "local" | "global" = "local") {
 
 export async function setLocale(locale: string) {
   const value = locale === "mr" ? "mr" : "en";
-  (await cookies()).set("locale", value, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+  await rememberLocale(value);
   const actor = await getActor();
   if (actor) await serviceClient().from("profiles").update({ locale: value }).eq("id", actor.id);
 }

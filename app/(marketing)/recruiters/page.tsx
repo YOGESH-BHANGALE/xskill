@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClosingCta, PageHero, PointList, Section } from "@/components/marketing/blocks";
 import { ResultStatus, RESULTS } from "@/components/shared/status";
 import type { VerificationResult } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "For recruiters", description: "Search by skill, verify signatures and inspect the evidence behind each claim." };
 
@@ -23,7 +24,7 @@ export default function RecruitersPage() {
       <Section tone="soft" title="Seven results you may see" lead="Green appears only when the signature is valid and nothing else is outstanding.">
         <dl className="divide-y border-y">
           {(Object.keys(RESULTS) as VerificationResult[]).map((r) => (
-            <div key={r} className="grid items-start gap-x-8 gap-y-2 py-4 sm:grid-cols-[200px_1fr]"><dt><ResultStatus result={r} /></dt><dd className="text-muted-foreground">{RESULTS[r].detail}</dd></div>
+            <div key={r} className="grid items-start gap-x-8 gap-y-2 py-4 sm:grid-cols-[200px_1fr]"><dt><ResultStatus result={r} /></dt><dd className="text-muted-foreground"><T>{RESULTS[r].detail}</T></dd></div>
           ))}
         </dl>
       </Section>

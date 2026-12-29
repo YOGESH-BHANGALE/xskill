@@ -1,6 +1,7 @@
 import { FileText, GraduationCap, GitBranch, Link2, Lock, PenLine, ShieldCheck, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import { ClosingCta, PageHero, PointList, Section } from "@/components/marketing/blocks";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "About", description: "Why resumes and certificates are not enough on their own, and what Xskill does about it." };
 
@@ -17,8 +18,8 @@ export default function AboutPage() {
       </Section>
       <Section tone="soft" title="What Xskill adds" lead="A small, checkable record of something that actually happened.">
         <div className="grid gap-10 text-lg leading-relaxed text-muted-foreground md:grid-cols-2">
-          <p>When someone debugs an issue, the work leaves a trail: a test fails, code changes, the same test passes. Xskill reads that trail with permission, links it to a plain statement, and checks that the statement goes no further than the evidence.</p>
-          <p>The candidate approves the result and Xskill signs it. From then on, anyone with the link can confirm that the record is unchanged, see what it is based on, and read what it does not show.</p>
+          <p><T>When someone debugs an issue, the work leaves a trail: a test fails, code changes, the same test passes. Xskill reads that trail with permission, links it to a plain statement, and checks that the statement goes no further than the evidence.</T></p>
+          <p><T>The candidate approves the result and Xskill signs it. From then on, anyone with the link can confirm that the record is unchanged, see what it is based on, and read what it does not show.</T></p>
         </div>
       </Section>
       <Section title="How an evidence-backed record works">

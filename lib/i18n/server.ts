@@ -1,15 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { getActor } from "@/lib/auth/session";
+import { cache } from "react";
 import type { Locale } from "@/types/domain";
-import { translator } from "./dictionaries";
+import { marathi } from "./marathi";
+import type { Messages } from "./translate";
 
-export async function getLocale(): Promise<Locale> {
-  const actor = await getActor();
-  if (actor) return actor.locale;
-  return (await cookies()).get("locale")?.value === "mr" ? "mr" : "en";
-}
-export async function getTranslator() {
-  const locale = await getLocale();
-  return { locale, t: translator(locale) };
-}
+/** The language chosen in this browser. Signing in copies the account's choice into the same cookie. */
+export const visitorLocale = cache(async (): Promise<Locale> => ((await cookies()).get("locale")?.value === "mr" ? "mr" : "en"));
+export const messagesFor = (locale: Locale): Messages | null => (locale === "mr" ? marathi : null);

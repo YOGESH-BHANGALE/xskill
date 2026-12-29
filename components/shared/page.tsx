@@ -2,14 +2,15 @@ import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { T } from "@/lib/i18n/text";
 
 export function PageHeader({ title, lead, actions, back }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; back?: { href: string; label: string } }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0 max-w-2xl">
-        {back && <Link href={back.href} className="no-print mb-2 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{back.label}</Link>}
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{title}</h1>
-        {lead && <p className="mt-1.5 text-muted-foreground">{lead}</p>}
+        {back && <Link href={back.href} className="no-print mb-2 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><T>{back.label}</T></Link>}
+        <h1 className="text-2xl font-semibold tracking-tight break-words"><T>{title}</T></h1>
+        {lead && <p className="mt-1.5 text-muted-foreground"><T>{lead}</T></p>}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -24,8 +25,8 @@ export function Panel({ title, description, actions, children, className, bodyCl
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-3.5">
           <div>
-            <h2 className="text-sm font-semibold">{title}</h2>
-            {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+            <h2 className="text-sm font-semibold"><T>{title}</T></h2>
+            {description && <p className="mt-0.5 text-sm text-muted-foreground"><T>{description}</T></p>}
           </div>
           {actions}
         </div>
@@ -40,10 +41,10 @@ export function EmptyState({ icon: Icon, title, children, action }: { icon: Luci
     <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed border-input px-6 py-10 sm:flex-row sm:items-center">
       <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface text-muted-foreground"><Icon className="size-5" aria-hidden /></span>
       <div className="flex-1">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold"><T>{title}</T></h2>
         {children && <p className="mt-1 max-w-prose text-sm text-muted-foreground">{children}</p>}
       </div>
-      {action}
+      <T>{action}</T>
     </div>
   );
 }
@@ -54,9 +55,9 @@ export function StatStrip({ items }: { items: { label: string; value: string | n
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
       {items.map((s) => (
         <div key={s.label} className={cn("relative bg-card px-5 py-4", s.href && "transition-colors hover:bg-surface")}>
-          <dt className="text-sm text-muted-foreground">{s.label}</dt>
+          <dt className="text-sm text-muted-foreground"><T>{s.label}</T></dt>
           <dd className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-            {s.href ? <Link href={s.href} aria-label={`${s.label}: ${s.value}`} className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">{s.value}</Link> : s.value}
+            {s.href ? <Link href={s.href} aria-label={`${s.label}: ${s.value}`} className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"><T>{s.value}</T></Link> : <T>{s.value}</T>}
           </dd>
         </div>
       ))}
@@ -69,8 +70,8 @@ export function Definition({ items, className }: { items: { label: string; value
     <dl className={cn("grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2", className)}>
       {items.map((i) => (
         <div key={i.label} className="min-w-0">
-          <dt className="text-muted-foreground">{i.label}</dt>
-          <dd className="mt-0.5 font-medium break-words text-ink">{i.value}</dd>
+          <dt className="text-muted-foreground"><T>{i.label}</T></dt>
+          <dd className="mt-0.5 font-medium break-words text-ink"><T>{i.value}</T></dd>
         </div>
       ))}
     </dl>
@@ -83,10 +84,10 @@ export function Pager({ page, total, size, href }: { page: number; total: number
   const link = "rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-surface";
   return (
     <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-4">
-      <p className="text-sm text-muted-foreground">Page {page} of {pages}</p>
+      <p className="text-sm text-muted-foreground"><T>{`Page ${page} of ${pages}`}</T></p>
       <div className="flex gap-2">
-        {page > 1 && <Link className={link} href={href(page - 1)}>Previous</Link>}
-        {page < pages && <Link className={link} href={href(page + 1)}>Next</Link>}
+        {page > 1 && <Link className={link} href={href(page - 1)}><T>Previous</T></Link>}
+        {page < pages && <Link className={link} href={href(page + 1)}><T>Next</T></Link>}
       </div>
     </nav>
   );

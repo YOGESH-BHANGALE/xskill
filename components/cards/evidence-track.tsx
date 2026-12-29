@@ -2,6 +2,7 @@ import { Bug, Check, Pencil, ScanSearch, X, type LucideIcon } from "lucide-react
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CardEvidence } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 interface Stop {
   key: string;
@@ -33,7 +34,7 @@ function toStops(evidence: CardEvidence[]): Stop[] {
 /** The central picture of Xskill: what happened, in order, with IDs. */
 export function EvidenceTrack({ evidence, className }: { evidence: CardEvidence[]; className?: string }) {
   const stops = toStops(evidence);
-  if (stops.length === 0) return <p className="text-sm text-muted-foreground">No linked evidence.</p>;
+  if (stops.length === 0) return <p className="text-sm text-muted-foreground"><T>No linked evidence.</T></p>;
   return (
     <ol aria-label="Evidence in order" className={cn("flex flex-col gap-3 sm:flex-row sm:gap-0", className)}>
       {stops.map((s, i) => (
@@ -43,8 +44,8 @@ export function EvidenceTrack({ evidence, className }: { evidence: CardEvidence[
           )}
           <span className={cn("relative z-10 grid size-8 shrink-0 place-items-center rounded-full border", s.tone)}><s.icon className="size-4" aria-hidden /></span>
           <span className="min-w-0 pr-2 text-sm">
-            <span className="block leading-5 font-medium text-ink">{s.title}</span>
-            <span className="block font-mono text-xs text-muted-foreground">{s.ids.length > 1 ? `${s.ids.length} events` : s.ids[0]}</span>
+            <span className="block leading-5 font-medium text-ink"><T>{s.title}</T></span>
+            <span className="block font-mono text-xs text-muted-foreground"><T>{s.ids.length > 1 ? `${s.ids.length} events` : s.ids[0]}</T></span>
             <span className="block font-mono text-xs text-muted-foreground">{s.time}</span>
           </span>
         </li>

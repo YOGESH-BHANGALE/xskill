@@ -16,7 +16,10 @@
     "make-admin": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/make-admin.ts",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy:prepare": "node scripts/deploy-prepare.mjs",
+    "deploy:check": "tsx --conditions=react-server --env-file=.env.deploy scripts/deploy-check.ts",
+    "deploy:admin": "tsx --conditions=react-server --env-file=.env.deploy scripts/make-admin.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
@@ -61,5 +64,6 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.12"
-  }
+  },
+  "license": "MIT"
 }

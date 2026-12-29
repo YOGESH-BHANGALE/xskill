@@ -1,5 +1,6 @@
 import { OutcomeStatus } from "@/components/shared/status";
 import { translator } from "@/lib/i18n/dictionaries";
+import { T } from "@/lib/i18n/text";
 
 const ROWS = [
   { outcome: "supported", seen: "A test fails, an edit follows, and the same test passes.", then: "The candidate can approve and sign the claim." },
@@ -14,8 +15,8 @@ export function OutcomeTable() {
       {ROWS.map((r) => (
         <div key={r.outcome} className="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[180px_1fr_1fr]">
           <div><OutcomeStatus outcome={r.outcome} t={t} /></div>
-          <p><span className="block text-sm text-muted-foreground">What the evidence shows</span>{r.seen}</p>
-          <p><span className="block text-sm text-muted-foreground">What happens next</span>{r.then}</p>
+          <p><span className="block text-sm text-muted-foreground"><T>What the evidence shows</T></span><T>{r.seen}</T></p>
+          <p><span className="block text-sm text-muted-foreground"><T>What happens next</T></span><T>{r.then}</T></p>
         </div>
       ))}
     </div>

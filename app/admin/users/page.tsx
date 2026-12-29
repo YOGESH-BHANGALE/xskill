@@ -9,6 +9,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { formatDate, humanise } from "@/lib/format";
 import { pageNumber } from "@/lib/validation/schemas";
 import { ADMIN_PAGE, listUsers } from "@/services/admin/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Users and roles" };
 
@@ -24,18 +25,18 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       <AdminSearch action="/admin/users" value={q} label="Email or reference" />
       <div className="rounded-lg border">
         <Table>
-          <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Roles</TableHead><TableHead>Organisation</TableHead><TableHead>Status</TableHead><TableHead>Joined</TableHead><TableHead><span className="sr-only">Action</span></TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead><T>User</T></TableHead><TableHead><T>Roles</T></TableHead><TableHead><T>Organisation</T></TableHead><TableHead><T>Status</T></TableHead><TableHead><T>Joined</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
           <TableBody>
             {users.map((u) => (
               <TableRow key={u.id}>
                 <TableCell><span className="flex items-center gap-2 font-medium text-ink">{u.email}{u.is_demo && <DemoTag />}</span><span className="font-mono text-xs text-muted-foreground">{u.handle}</span></TableCell>
-                <TableCell>{u.roles.map(humanise).join(", ") || "None"}</TableCell><TableCell>{u.organisation ?? ""}</TableCell>
-                <TableCell>{u.status === "active" ? <Status tone="good" icon={CircleCheck}>Active</Status> : <Status tone="bad" icon={Ban}>Suspended</Status>}</TableCell>
-                <TableCell>{formatDate(u.created_at)}</TableCell>
+                <TableCell><T>{u.roles.map(humanise).join(", ") || "None"}</T></TableCell><TableCell>{u.organisation ?? ""}</TableCell>
+                <TableCell>{u.status === "active" ? <Status tone="good" icon={CircleCheck}><T>Active</T></Status> : <Status tone="bad" icon={Ban}><T>Suspended</T></Status>}</TableCell>
+                <TableCell><T>{formatDate(u.created_at)}</T></TableCell>
                 <TableCell className="text-right"><UserActions id={u.id} email={u.email} roles={u.roles} status={u.status} self={u.id === actor.id} /></TableCell>
               </TableRow>
             ))}
-            {users.length === 0 && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">No users match.</TableCell></TableRow>}
+            {users.length === 0 && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground"><T>No users match.</T></TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

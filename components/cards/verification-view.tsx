@@ -8,6 +8,7 @@ import { DemoTag, RESULTS, ResultStatus } from "@/components/shared/status";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Verification } from "@/services/verification/service";
+import { T } from "@/lib/i18n/text";
 
 const BANNER = { good: "border-primary/30 bg-primary-soft text-primary", warn: "border-gold/30 bg-gold-soft text-gold", bad: "border-destructive/30 bg-destructive-soft text-destructive", info: "border-cyan/30 bg-cyan-soft text-cyan", quiet: "border-input bg-surface text-ink" };
 
@@ -16,7 +17,7 @@ export function ResultBanner({ v }: { v: Verification }) {
   return (
     <section aria-label="Verification result" data-result={v.result} className={cn("flex flex-wrap items-start gap-4 rounded-lg border p-5 sm:p-6", BANNER[r.tone])}>
       <r.icon className="size-10 shrink-0" strokeWidth={1.5} aria-hidden />
-      <div className="min-w-0 flex-1 basis-64"><h1 className="text-2xl font-semibold tracking-tight text-inherit">{r.label}</h1><p className="mt-1 max-w-prose text-foreground">{r.detail}</p><p className="mt-2 text-sm text-foreground/80">Checked {formatDateTime(v.verifiedAt)} in {v.durationMs} ms</p></div>
+      <div className="min-w-0 flex-1 basis-64"><h1 className="text-2xl font-semibold tracking-tight text-inherit"><T>{r.label}</T></h1><p className="mt-1 max-w-prose text-foreground"><T>{r.detail}</T></p><p className="mt-2 text-sm text-foreground/80"><T>{`Checked ${formatDateTime(v.verifiedAt)} in ${v.durationMs} ms`}</T></p></div>
       {v.card.isDemo && <DemoTag />}
     </section>
   );
@@ -40,14 +41,14 @@ export function VerificationView({ v, identity, skillNames, children }: { v: Ver
               {!broken && (
                 <>
                   <Panel title="Why this skill is claimed"><EvidenceGraph skills={p.skillSlugs.map((s) => skillNames.get(s) ?? s)} title={p.title} evidence={p.evidence} signed={{ version: p.version, hash: card.signed!.payloadHash }} /></Panel>
-                  <Panel title="Supporting results"><Completeness checks={p.checks} /><p className="mt-4 text-sm text-muted-foreground">{p.humanReviewed ? "A human reviewer also assessed this claim." : "These checks were made by fixed rules. No human review was needed."}</p></Panel>
+                  <Panel title="Supporting results"><Completeness checks={p.checks} /><p className="mt-4 text-sm text-muted-foreground"><T>{p.humanReviewed ? "A human reviewer also assessed this claim." : "These checks were made by fixed rules. No human review was needed."}</T></p></Panel>
                 </>
               )}
               {signature && <Panel title="Signature"><SignatureDetails check={signature} record={card.signed!} /></Panel>}
             </>
           ) : (
             <Panel title={card.title}>
-              <p className="max-w-prose">{v.result === "review_pending" ? "The checks noticed something a person should look at. That is a question, not a finding against the candidate." : v.result === "evidence_incomplete" ? "The candidate has been asked for the missing item. Until then no claim is shown here as fact." : "Nothing has been signed for this card, so there is nothing to verify."}</p>
+              <p className="max-w-prose"><T>{v.result === "review_pending" ? "The checks noticed something a person should look at. That is a question, not a finding against the candidate." : v.result === "evidence_incomplete" ? "The candidate has been asked for the missing item. Until then no claim is shown here as fact." : "Nothing has been signed for this card, so there is nothing to verify."}</T></p>
             </Panel>
           )}
         </div>
@@ -65,9 +66,9 @@ export function VerificationView({ v, identity, skillNames, children }: { v: Ver
               ...(card.revokedAt ? [{ label: "Revoked", value: formatDateTime(card.revokedAt) }] : []),
               { label: "Candidate identity", value: identity },
             ]} />
-            {card.history.length > 1 && <div className="mt-5 border-t pt-4 text-sm"><p className="font-medium text-ink">Earlier versions</p><ul className="mt-1 text-muted-foreground">{card.history.slice(1).map((h) => <li key={h.version}>Version {h.version}, signed {formatDateTime(h.signedAt)}</li>)}</ul></div>}
+            {card.history.length > 1 && <div className="mt-5 border-t pt-4 text-sm"><p className="font-medium text-ink"><T>Earlier versions</T></p><ul className="mt-1 text-muted-foreground">{card.history.slice(1).map((h) => <li key={h.version}><T>{`Version ${h.version}, signed ${formatDateTime(h.signedAt)}`}</T></li>)}</ul></div>}
           </Panel>
-          <Panel title="What this proves"><p className="text-sm text-muted-foreground">A valid signature shows the record is unchanged since it was signed. It does not prove who did the work or that every event was honest.</p></Panel>
+          <Panel title="What this proves"><p className="text-sm text-muted-foreground"><T>A valid signature shows the record is unchanged since it was signed. It does not prove who did the work or that every event was honest.</T></p></Panel>
         </aside>
       </div>
     </div>

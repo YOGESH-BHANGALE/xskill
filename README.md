@@ -27,10 +27,35 @@ AI may only word summaries. It cannot add evidence, choose an outcome or sign. I
 
 ### Limits to know about
 
-- **Rings is not connected.** Its adapter is a defined interface that reports itself as unavailable. Sessions come from the synthetic demo source.
-- **Marathi** covers candidate navigation, headings, statuses, consent and claim summaries. Longer explanations and the public, employer, reviewer and administrator pages are in English.
-- **Pages update on load**, not by push. Supabase Realtime is not used.
+- **Rings is not connected.** Its adapter is a defined interface that reports itself as unavailable.
+- **GitHub sessions cover one kind of work:** an automated check that failed and later passed. See below.
+- **The privacy policy and terms are drafts.** Someone qualified has to review them before the site opens to the public.
 - The local authentication service is a small emulator for development. A deployment uses Supabase Auth.
+
+### Where sessions come from
+
+**Synthetic demo.** Three invented sessions, labelled as synthetic everywhere. They run through the same checks as real ones.
+
+**GitHub.** Reads GitHub Actions runs in public, non-fork repositories that the candidate owns. It looks for a workflow that failed on a branch and passed on the same branch after new commits. The same commit passing on a second try does not count.
+
+- **Proving ownership.** The candidate enters a username and gets a code. They publish it in a public gist, which only the account's owner can do. No GitHub password or access token is requested. One GitHub account can support one Xskill profile.
+- **Before consent.** The session title (repository and workflow name), its times and a reference to the runs are stored. Only the candidate can read them.
+- **After consent.** Only the agreed types are stored: check results and durations, lines added and removed by kind of file, number of files per commit, and times. Code, file names, commit messages, author names, commit hashes and run numbers are not. Event IDs are plain counters and the check is always called `CI1`.
+- **What it can show.** One claim, "Resolving a Failing Check". A whole check passing does not show which test mattered, so no testing claim is made.
+- **Privacy.** GitHub activity is public. Someone could match the times on a signed card with that activity and work out who the candidate is. The connection panel says so.
+- **Request limit.** Without a token, GitHub allows 60 requests an hour for the whole server, and one session can use about 5 to 20. Set `GITHUB_TOKEN` on the server for real use. A token without any scopes is enough.
+
+### Language
+
+Every page is available in English and Marathi, except the privacy policy and terms, which are in English. The choice is kept in a cookie, and in the profile for people who are signed in. Text on a signed card may be shown in translation, but the signature always covers the original wording. IDs, hashes and test names are never translated.
+
+### Live updates
+
+Signed-in pages ask the server every 15 seconds whether something new concerns the person, and reload their data if so. Hidden tabs do not ask. Supabase Realtime is not used, because it needs the session in browser code and Xskill keeps it in an HttpOnly cookie.
+
+### Browser protection
+
+Every page gets a Content Security Policy with a fresh nonce, so only scripts sent with that response can run. Pages are therefore rendered per request.
 
 ## 2. Technology stack
 
@@ -65,13 +90,14 @@ npm run dev           # terminal 2, then open http://localhost:3000
 1. Create a project and copy its URL, anon key and service role key.
 2. Under Authentication, URL Configuration, set the site URL and add `https://your-domain.example/auth/callback` to the redirect URLs.
 3. Under Authentication, set the minimum password length to 10 and keep email confirmation on.
-4. Apply the migrations (section 7).
+4. Under Authentication, set up your own SMTP service. The built-in one is only meant for testing and sends very few emails.
+5. Apply the migrations (section 7).
 
 `supabase/config.toml` holds the matching settings for people who use the Supabase CLI with Docker.
 
 ## 6. Environment variables
 
-`npm run db:local` writes `.env.local` with fresh random keys. For a deployment, start from `.env.example`.
+`npm run db:local` writes `.env.local` with fresh random keys. For a deployment, `npm run deploy:prepare` writes `.env.deploy` with new secrets (section 11). `.env.example` describes every variable.
 
 | Variable | Needed | Purpose |
 |---|---|---|
@@ -83,6 +109,9 @@ npm run dev           # terminal 2, then open http://localhost:3000
 | `SHARE_LINK_SECRET` | Yes, secret | Derives share links. At least 32 characters |
 | `ISSUER_NAME` | No | Issuer name on cards. Default: `Xskill` |
 | `DEMO_MODE`, `DEMO_PASSWORD` | No | One-click synthetic accounts. Leave off in production |
+| `OPERATOR_NAME`, `OPERATOR_CONTACT` | Before going public | Shown on the privacy policy and terms |
+| `GITHUB_TOKEN` | Advised, secret | Raises GitHub's limit from 60 to 5,000 requests an hour. Reads public data only |
+| `GITHUB_API_URL` | No | GitHub address. Changed only by the tests |
 | `OLLAMA_BASE_URL` | No | Ollama server |
 | `OPENAI_COMPATIBLE_BASE_URL`, `OPENAI_COMPATIBLE_API_KEY` | No | Any service with that interface |
 | `ANTHROPIC_API_KEY` | No | Anthropic |
@@ -95,8 +124,9 @@ The migrations in `supabase/migrations` run in order:
 2. Triggers, row level security and grants
 3. Functions for every write
 4. Skill categories, sources and default settings
+5. Connected accounts and the GitHub source
 
-`npm run db:local` applies them to an empty local database. After changing a migration, run `npm run db:local:reset`, which **erases local data**. For a hosted project:
+`npm run db:local` applies the ones the local database does not have yet and keeps its data. After changing a migration that was already applied, run `npm run db:local:reset`, which **erases local data**. For a hosted project:
 
 ```bash
 npx supabase login
@@ -122,7 +152,7 @@ This creates synthetic people, sessions and cards through the application's own 
 | `npm run typecheck` | Route types and TypeScript |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
-| `npm run make-admin -- person@example.com` | First administrator. Nobody can choose this role when registering |
+| `npm run make-admin -- person@example.com` | First administrator, using `.env.local`. Nobody can choose this role when registering |
 
 Password reset emails are not sent locally. Read the link at `http://127.0.0.1:54321/auth/v1/inbox`.
 
@@ -143,21 +173,37 @@ tests/       Unit, integration and browser tests
 npm test                   # agents, cryptography, rules
 npm run test:integration   # services and row level security on a real database
 npx playwright install chromium   # once
-npm run test:e2e           # five user journeys, access control, accessibility
+npm run test:e2e           # user journeys, access control, language, accessibility
 ```
 
-Integration and browser tests start their own empty databases on separate ports, so they do not touch development data and can run at the same time. The browser tests make a production build first. `node scripts/crawl.mjs`, run while the browser test server is up (`node scripts/e2e-server.mjs`), opens every page in every role and reports errors and overflow.
+Integration and browser tests start their own empty databases on separate ports, so they do not touch development data and can run at the same time. The browser tests make a production build first. GitHub is replaced by a local stand-in (`tests/helpers/fake-github.mjs`), so no test contacts the real service.
+
+The crawl opens every page in every role and reports errors, dead links and overflow:
+
+```bash
+node scripts/e2e-server.mjs                  # terminal 1, wait until it is ready
+node scripts/crawl.mjs                       # terminal 2
+CRAWL_LOCALE=mr node scripts/crawl.mjs       # in Marathi, also lists text left in English
+```
+
+In PowerShell, write the last one as `$env:CRAWL_LOCALE="mr"; node scripts/crawl.mjs`. It switches the demo accounts to Marathi, so run it last.
+
+**On GitHub**, `.github/workflows/ci.yml` runs the type check, lint, unit, integration and browser tests on every push to `main` and on every pull request.
 
 ## 11. Production deployment
 
-1. Set up Supabase (section 5) and apply the migrations.
-2. Run `npm run keys:generate`. Store the private key in the host's secret settings and keep a backup in a secret manager.
-3. Import the repository in Vercel and add the variables from section 6. Leave `DEMO_MODE` as `false`.
-4. Register the public half of the signing key. Put the production values in a private `.env.local`, run `npm run keys:register`, then remove the file.
-5. Deploy, register your own account, and run `npm run make-admin -- you@example.com` with the same values.
-6. Confirm employers under Admin, Organisations. They cannot search before that.
+1. **Create the Supabase project** and choose its database password.
+2. **Create the settings file:** `npm run deploy:prepare`. It writes `.env.deploy` with a new signing key and share-link secret, and never replaces an existing file. Git ignores it. Keep a copy in a password manager: a lost signing key cannot be recovered.
+3. **Fill in the empty values** in `.env.deploy`. The Supabase address and keys are in the project's API settings. `NEXT_PUBLIC_SITE_URL` is the address the site will have, with `https://` and no slash at the end. `GITHUB_TOKEN` is optional: it raises GitHub's hourly request limit, and a token without any permissions is enough.
+4. **Apply the migrations** (section 7).
+5. **Set up sign-in** in Supabase: addresses, password length, email confirmation and SMTP (section 5).
+6. **Check and register the key:** `npm run deploy:check`. It checks the settings, the migrations and that private tables are closed to visitors, then registers the public half of the signing key. Fix anything marked `FAIL` and run it again.
+7. **Import the repository in Vercel**, paste the contents of `.env.deploy` into Environment Variables, and deploy. If Vercel gives the site another address, correct `NEXT_PUBLIC_SITE_URL` in both places, update the addresses in Supabase, and deploy again.
+8. **Become administrator.** Register on the live site, confirm your email, then run `npm run deploy:admin -- you@example.com`.
+9. **Confirm employers** under Admin, Organisations. They cannot search before that.
+10. **Before opening to the public,** have the privacy policy and terms reviewed. Both pages say that contact details are missing until `OPERATOR_NAME` and `OPERATOR_CONTACT` are set.
 
-**Changing the signing key.** Generate and register the new key, deploy it, then retire the old one under Admin, Signing keys. Cards signed with a retired key stay valid. Cards signed with a revoked key do not.
+**Changing the signing key.** Create one with `npm run keys:generate`, put it in `.env.deploy`, run `npm run deploy:check` to register it, change it in Vercel and deploy, then retire the old one under Admin, Signing keys. Cards signed with a retired key stay valid. Cards signed with a revoked key do not.
 
 **Rate limits** use the client address from `X-Forwarded-For`. Vercel sets this header itself. On another host, make sure the proxy replaces any value the visitor sends.
 
@@ -175,4 +221,8 @@ There are no shared passwords in this repository. With `DEMO_MODE=true`, the sig
 | Reviewer 1 and 2 | `reviewer.one@`, `reviewer.two@xskill.example` | Decision, then appeal to a different person |
 | Administrator | `admin.demo@xskill.example` | Users, keys and audit log |
 
-`/demo` has three demonstrations that need no account: change one field of a signed record and see the check fail, compare the three outcomes, and ask the server for one identity as two employers.
+`/demo` has three demonstrations that need no account: change one field of a signed record and see the check fail, compare the three outcomes, and ask the server for one identity as two employers. [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md) is a five-minute script for presenting them.
+
+## 13. Licence
+
+MIT. See [LICENSE](LICENSE).

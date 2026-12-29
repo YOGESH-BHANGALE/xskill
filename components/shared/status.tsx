@@ -3,6 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Translate } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import type { ClaimOutcome, VerificationResult } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 type Tone = "good" | "warn" | "bad" | "info" | "quiet";
 const TONES: Record<Tone, string> = {
@@ -26,13 +27,13 @@ export function Status({ tone, icon: Icon, children, className }: { tone: Tone; 
 const OUTCOME: Record<ClaimOutcome, [Tone, LucideIcon]> = { supported: ["good", CircleCheck], needs_context: ["warn", CircleHelp], flagged: ["info", UserSearch], rejected: ["bad", CircleX] };
 export function OutcomeStatus({ outcome, t }: { outcome: ClaimOutcome; t: Translate }) {
   const [tone, icon] = OUTCOME[outcome];
-  return <Status tone={tone} icon={icon}>{t(`outcome.${outcome}`)}</Status>;
+  return <Status tone={tone} icon={icon}><T>{t(`outcome.${outcome}`)}</T></Status>;
 }
 
 // "Signed" is a stored state, not a check result, so it is not green. Only RESULTS.valid is.
 const CARD = { draft: ["quiet", CircleDashed], approved: ["info", CircleCheck], signed: ["info", FileSignature], revoked: ["bad", Ban], rejected: ["quiet", CircleX] } as const satisfies Record<string, [Tone, LucideIcon]>;
 export function CardStatus({ status, t }: { status: keyof typeof CARD; t: Translate }) {
-  return <Status tone={CARD[status][0]} icon={CARD[status][1]}>{t(`card.${status}`)}</Status>;
+  return <Status tone={CARD[status][0]} icon={CARD[status][1]}><T>{t(`card.${status}`)}</T></Status>;
 }
 
 const SESSION = { available: ["quiet", CircleDashed], declined: ["quiet", Ban], processing: ["info", LoaderCircle], processed: ["good", CircleCheck], failed: ["bad", CircleX] } as const satisfies Record<string, [Tone, LucideIcon]>;
@@ -51,7 +52,7 @@ export const RESULTS: Record<VerificationResult, { tone: Tone; icon: LucideIcon;
 };
 export function ResultStatus({ result }: { result: VerificationResult }) {
   const r = RESULTS[result];
-  return <Status tone={r.tone} icon={r.icon}>{r.label}</Status>;
+  return <Status tone={r.tone} icon={r.icon}><T>{r.label}</T></Status>;
 }
 
 export function DemoTag({ label = "Synthetic demo", hint = "Invented data for demonstration. Not real work by a real person." }: { label?: string; hint?: string }) {
@@ -60,10 +61,10 @@ export function DemoTag({ label = "Synthetic demo", hint = "Invented data for de
       <TooltipTrigger asChild>
         <span tabIndex={0} className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-sm border border-dashed border-gold/60 bg-gold-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-gold">
           <FlaskConical className="size-3.5" aria-hidden />
-          {label}
+          <T>{label}</T>
         </span>
       </TooltipTrigger>
-      <TooltipContent>{hint}</TooltipContent>
+      <TooltipContent><T>{hint}</T></TooltipContent>
     </Tooltip>
   );
 }

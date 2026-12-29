@@ -11,6 +11,7 @@ import { checkVersion } from "@/services/cards/check";
 import { getCard, shareUrl } from "@/services/cards/service";
 import { getClaim } from "@/services/evidence/queries";
 import { listCandidateCases } from "@/services/reviews/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function PrintCardPage({ params, searchParams }: PageProps<"/dashboard/cards/[id]/print">) {
   const [{ id }, { v }] = await Promise.all([params, searchParams]);
@@ -28,16 +29,16 @@ export default async function PrintCardPage({ params, searchParams }: PageProps<
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="no-print flex justify-end"><PrintButton /></div>
       <SkillRecord title={c.title} claim={c.claim} evidence={c.evidence} issuer={check.signature?.issuer ?? null} status={<ResultStatus result={check.result} />} verified={check.result === "valid"} version={row.version} issuedAt={row.signed_at} hash={row.payload_hash} identity="Hidden" limitations={c.limitations} synthetic={card.is_demo} headingLevel="h2" />
-      <section className="rounded-lg border p-5"><h2 className="mb-4 text-sm font-semibold">Checks</h2><Completeness checks={c.checks} /></section>
+      <section className="rounded-lg border p-5"><h2 className="mb-4 text-sm font-semibold"><T>Checks</T></h2><Completeness checks={c.checks} /></section>
       <table className="w-full text-left text-sm">
-        <caption className="mb-2 text-left font-semibold text-ink">Evidence events</caption>
-        <thead className="border-b text-muted-foreground"><tr><th className="py-1.5 font-medium">Event ID</th><th className="font-medium">Type</th><th className="font-medium">Result</th><th className="font-medium">Time (UTC)</th></tr></thead>
-        <tbody>{c.evidence.map((e) => <tr key={e.eventId} className="border-b"><td className="py-1.5 font-mono text-xs">{e.eventId}</td><td>{e.type.replaceAll("_", " ")}</td><td>{e.result ? `${e.testId} ${e.result === "pass" ? "passed" : "failed"}` : "None"}</td><td className="font-mono text-xs">{formatDate(e.occurredAt)} {formatTime(e.occurredAt)}</td></tr>)}</tbody>
+        <caption className="mb-2 text-left font-semibold text-ink"><T>Evidence events</T></caption>
+        <thead className="border-b text-muted-foreground"><tr><th className="py-1.5 font-medium"><T>Event ID</T></th><th className="font-medium"><T>Type</T></th><th className="font-medium"><T>Result</T></th><th className="font-medium"><T>Time (UTC)</T></th></tr></thead>
+        <tbody>{c.evidence.map((e) => <tr key={e.eventId} className="border-b"><td className="py-1.5 font-mono text-xs">{e.eventId}</td><td><T>{e.type.replaceAll("_", " ")}</T></td><td><T>{e.result ? `${e.testId} ${e.result === "pass" ? "passed" : "failed"}` : "None"}</T></td><td className="font-mono text-xs"><T>{formatDate(e.occurredAt)}</T> {formatTime(e.occurredAt)}</td></tr>)}</tbody>
       </table>
       <section className="flex flex-wrap items-center gap-6 rounded-lg border p-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URL has nothing to optimise */}
         {qr && <img src={qr} alt="QR code that opens the verification page" width={120} height={120} />}
-        <div className="min-w-0 flex-1 text-sm"><h2 className="font-semibold">{RESULTS[check.result].label} at the time of printing</h2><p className="mt-1 text-muted-foreground">Checked {formatDateTime(check.checkedAt)}. {RESULTS[check.result].detail} A printed page can be altered or go out of date. {qr ? "Scan the code to check the current status." : "Ask the candidate for a link to check the current status."}</p></div>
+        <div className="min-w-0 flex-1 text-sm"><h2 className="font-semibold"><T>{`${RESULTS[check.result].label} at the time of printing`}</T></h2><p className="mt-1 text-muted-foreground"><T>{`Checked ${formatDateTime(check.checkedAt)}. ${RESULTS[check.result].detail} A printed page can be altered or go out of date. ${qr ? "Scan the code to check the current status." : "Ask the candidate for a link to check the current status."}`}</T></p></div>
       </section>
     </div>
   );

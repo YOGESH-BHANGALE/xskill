@@ -7,6 +7,7 @@ import { PendingButton } from "@/components/shared/pending-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { T } from "@/lib/i18n/text";
 
 interface Filters { q: string; category?: string; state?: string; evidence?: string }
 type Option = { value: string; label: string };
@@ -22,19 +23,19 @@ export function SearchForm({ initial, categories, evidence }: { initial: Filters
   };
   const filter = (id: "category" | "state" | "evidence", label: string, all: string, options: Option[]) => (
     <div className="space-y-1.5">
-      <Label htmlFor={`f-${id}`}>{label}</Label>
+      <Label htmlFor={`f-${id}`}><T>{label}</T></Label>
       <Select value={f[id] ?? "all"} onValueChange={(v) => go({ ...f, [id]: v === "all" ? undefined : v })}>
         <SelectTrigger id={`f-${id}`} className="w-full"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="all">{all}</SelectItem>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+        <SelectContent><SelectItem value="all"><T>{all}</T></SelectItem>{options.map((o) => <SelectItem key={o.value} value={o.value}><T>{o.label}</T></SelectItem>)}</SelectContent>
       </Select>
     </div>
   );
   return (
     <form role="search" className="mb-8 space-y-4" onSubmit={(e) => { e.preventDefault(); go(f); }}>
       <div className="flex gap-2">
-        <Label htmlFor="q" className="sr-only">Skill or keyword</Label>
+        <Label htmlFor="q" className="sr-only"><T>Skill or keyword</T></Label>
         <Input id="q" type="search" maxLength={80} placeholder="Skill or keyword, such as API debugging" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        <PendingButton type="submit" className="h-10" pending={pending}><Search aria-hidden />Search</PendingButton>
+        <PendingButton type="submit" className="h-10" pending={pending}><Search aria-hidden /><T>Search</T></PendingButton>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {filter("category", "Category", "All categories", categories.map((c) => ({ value: c.slug, label: c.name })))}

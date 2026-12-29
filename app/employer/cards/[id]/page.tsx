@@ -10,6 +10,7 @@ import { skillNames } from "@/lib/skill-names";
 import { requirePageOrg } from "@/services/employer";
 import { listOutgoingRequests } from "@/services/permissions/service";
 import { verifyCard } from "@/services/verification/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function EmployerCardPage({ params }: PageProps<"/employer/cards/[id]">) {
   const { id } = await params;
@@ -23,8 +24,8 @@ export default async function EmployerCardPage({ params }: PageProps<"/employer/
   return (
     <>
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/employer/discover" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Discover candidates</Link>
-        <Button asChild variant="outline" size="sm"><Link href={`/employer/compare?a=${id}`}><Columns2 aria-hidden />Compare</Link></Button>
+        <Link href="/employer/discover" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><T>Discover candidates</T></Link>
+        <Button asChild variant="outline" size="sm"><Link href={`/employer/compare?a=${id}`}><Columns2 aria-hidden /><T>Compare</T></Link></Button>
       </div>
       <VerificationView v={v} identity={shared.length ? "Shared with your organisation" : "Hidden"} skillNames={names}>
         <IdentityPanel key={shared.join()} cardId={id} shared={shared} pending={requests.some((r) => r.card_id === id && r.status === "pending")} canAsk={org.status === "verified" && v.card.cardStatus === "signed" && shared.length < 5} />

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Field } from "@/components/forms/field";
 import { PendingButton } from "@/components/shared/pending-button";
 import { Input } from "@/components/ui/input";
+import { T } from "@/lib/i18n/text";
 
 const CARD = /([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\?t=([\w-]+))?/i;
 export function VerifyLookup() {
@@ -21,7 +22,7 @@ export function VerifyLookup() {
       start(() => router.push(`/verify/${m[1]!.toLowerCase()}${m[2] ? `?t=${m[2]}` : ""}`));
     }}>
       <Field id="card" label="Card link or ID" error={error}>{(p) => <Input {...p} value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} className="font-mono" />}</Field>
-      <PendingButton type="submit" size="lg" pending={pending}>Verify card</PendingButton>
+      <PendingButton type="submit" size="lg" pending={pending}><T>Verify card</T></PendingButton>
     </form>
   );
 }

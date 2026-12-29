@@ -6,6 +6,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { plural } from "@/lib/format";
 import { listedSkillCounts, requirePageOrg } from "@/services/employer";
 import { listSkillCatalogue, type SkillInfo } from "@/services/evidence/queries";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Skill search" };
 
@@ -30,11 +31,11 @@ export default async function SkillSearchPage() {
                 const c = by.get(s.slug);
                 const body = (
                   <>
-                    <span className="min-w-0"><span className="block font-medium text-ink">{s.name}</span><span className="block text-sm text-muted-foreground">{s.description}</span></span>
-                    <span className="shrink-0 text-sm text-muted-foreground">{c ? `${plural(c.cards, "card")}${c.reviewed ? `, ${c.reviewed} human reviewed` : ""}` : "No cards yet"}</span>
+                    <span className="min-w-0"><span className="block font-medium text-ink"><T>{s.name}</T></span><span className="block text-sm text-muted-foreground"><T>{s.description}</T></span></span>
+                    <span className="shrink-0 text-sm text-muted-foreground"><T>{c ? `${plural(c.cards, "card")}${c.reviewed ? `, ${c.reviewed} human reviewed` : ""}` : "No cards yet"}</T></span>
                   </>
                 );
-                return <li key={s.slug}>{c ? <Link href={`/employer/discover?q=${encodeURIComponent(s.name)}`} className={`${row} transition-colors hover:bg-surface`}>{body}</Link> : <div className={row}>{body}</div>}</li>;
+                return <li key={s.slug}>{c ? <Link href={`/employer/discover?q=${encodeURIComponent(s.name)}`} className={`${row} transition-colors hover:bg-surface`}><T>{body}</T></Link> : <div className={row}><T>{body}</T></div>}</li>;
               })}
             </ul>
           </Panel>

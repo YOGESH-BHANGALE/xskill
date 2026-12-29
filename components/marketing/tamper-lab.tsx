@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
 import type { SignatureCheck, SignedRecord } from "@/lib/crypto/signing";
 import type { CardPayload } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 type Edit = "result" | "limits" | "review";
 const EDITS: { id: Edit; label: string; path: string }[] = [
@@ -58,31 +59,31 @@ export function TamperLab({ record }: { record: SignedRecord }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)]">
       <div className="space-y-6">
-        <div className="space-y-1.5"><Label htmlFor="lab-claim">Claim</Label><Textarea id="lab-claim" rows={4} maxLength={600} value={claim} onChange={(e) => setClaim(e.target.value)} /></div>
+        <div className="space-y-1.5"><Label htmlFor="lab-claim"><T>Claim</T></Label><Textarea id="lab-claim" rows={4} maxLength={600} value={claim} onChange={(e) => setClaim(e.target.value)} /></div>
         <fieldset className="space-y-3">
-          <legend className="mb-2 text-sm font-medium">Or change something else</legend>
-          {EDITS.map((e) => <label key={e.id} className="flex cursor-pointer items-center gap-3 text-sm"><Checkbox checked={edits.includes(e.id)} onCheckedChange={(on) => setEdits((c) => (on === true ? [...c, e.id] : c.filter((x) => x !== e.id)))} aria-label={e.label} />{e.label}</label>)}
+          <legend className="mb-2 text-sm font-medium"><T>Or change something else</T></legend>
+          {EDITS.map((e) => <label key={e.id} className="flex cursor-pointer items-center gap-3 text-sm"><Checkbox checked={edits.includes(e.id)} onCheckedChange={(on) => setEdits((c) => (on === true ? [...c, e.id] : c.filter((x) => x !== e.id)))} aria-label={e.label} /><T>{e.label}</T></label>)}
         </fieldset>
-        <label className="flex cursor-pointer gap-3 border-t pt-5 text-sm"><Checkbox className="mt-0.5" checked={rehash} onCheckedChange={(on) => setRehash(on === true)} aria-label="Also replace the stored hash" /><span><span className="font-medium text-ink">Also replace the stored hash</span><span className="block text-muted-foreground">What a careful forger would try.</span></span></label>
-        <Button variant="outline" onClick={reset} disabled={changed.length === 0 && !rehash}><RotateCcw aria-hidden />Restore the signed record</Button>
+        <label className="flex cursor-pointer gap-3 border-t pt-5 text-sm"><Checkbox className="mt-0.5" checked={rehash} onCheckedChange={(on) => setRehash(on === true)} aria-label="Also replace the stored hash" /><span><span className="font-medium text-ink"><T>Also replace the stored hash</T></span><span className="block text-muted-foreground"><T>What a careful forger would try.</T></span></span></label>
+        <Button variant="outline" onClick={reset} disabled={changed.length === 0 && !rehash}><RotateCcw aria-hidden /><T>Restore the signed record</T></Button>
       </div>
       <div className="min-w-0 space-y-5">
         <div aria-live="polite" data-testid="lab-result">
           <SkillRecord title={payload.title} claim={payload.claim} evidence={payload.evidence} issuer={original.issuer} verified={!!check?.valid} version={payload.version} issuedAt={payload.issuedAt} hash={record.payloadHash} identity="Hidden" limitations={payload.limitations} synthetic headingLevel="h3"
-            status={check ? <ResultStatus result={check.valid ? "valid" : "invalid_signature"} /> : current?.error ? <Status tone="quiet" icon={X}>Not checked</Status> : <Status tone="quiet" icon={LoaderCircle}>Checking</Status>} />
+            status={check ? <ResultStatus result={check.valid ? "valid" : "invalid_signature"} /> : current?.error ? <Status tone="quiet" icon={X}><T>Not checked</T></Status> : <Status tone="quiet" icon={LoaderCircle}><T>Checking</T></Status>} />
         </div>
-        {current?.error && <p role="alert" className="text-sm text-destructive">{current.error}</p>}
+        {current?.error && <p role="alert" className="text-sm text-destructive"><T>{current.error}</T></p>}
         {check && (
           <div className="rounded-lg border p-5 text-sm">
             <ul className="space-y-2">
               {([[check.hashMatches, "Content matches the stored hash", "Content does not match the stored hash"], [check.signatureMatches, "Signature matches the content", "Signature does not match the content"], [check.keyTrusted, "Issuer key is trusted", "Issuer key is not registered"]] as const).map(([ok, yes, no]) => (
-                <li key={yes} className="flex gap-2.5">{ok ? <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> : <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />}{ok ? yes : no}</li>
+                <li key={yes} className="flex gap-2.5">{ok ? <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> : <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />}<T>{ok ? yes : no}</T></li>
               ))}
             </ul>
             <dl className="mt-4 space-y-3 border-t pt-4">
-              <div><dt className="text-muted-foreground">Hash when signed</dt><dd className="font-mono text-xs leading-5 break-all">{record.payloadHash}</dd></div>
-              <div><dt className="text-muted-foreground">Hash of what is shown now</dt><dd className="font-mono text-xs leading-5 break-all">{check.computedHash}</dd></div>
-              {changed.length > 0 && <div><dt className="text-muted-foreground">Changed fields</dt><dd className="font-mono text-xs leading-5">{changed.join(", ")}</dd></div>}
+              <div><dt className="text-muted-foreground"><T>Hash when signed</T></dt><dd className="font-mono text-xs leading-5 break-all">{record.payloadHash}</dd></div>
+              <div><dt className="text-muted-foreground"><T>Hash of what is shown now</T></dt><dd className="font-mono text-xs leading-5 break-all">{check.computedHash}</dd></div>
+              {changed.length > 0 && <div><dt className="text-muted-foreground"><T>Changed fields</T></dt><dd className="font-mono text-xs leading-5">{changed.join(", ")}</dd></div>}
             </dl>
           </div>
         )}

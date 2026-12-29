@@ -6,13 +6,14 @@ import { OrganisationForm } from "@/components/forms/organisation-form";
 import { Logo } from "@/components/shared/logo";
 import { getActor, homeFor } from "@/lib/auth/session";
 import { getOrganisation } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Welcome" };
 
 function Steps({ items }: { items: { icon: LucideIcon; title: string; body: string }[] }) {
   return (
     <ol className="mb-8 divide-y border-y">
-      {items.map((s) => <li key={s.title} className="flex gap-4 py-4"><s.icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /><div><h2 className="font-semibold">{s.title}</h2><p className="mt-0.5 text-muted-foreground">{s.body}</p></div></li>)}
+      {items.map((s) => <li key={s.title} className="flex gap-4 py-4"><s.icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /><div><h2 className="font-semibold"><T>{s.title}</T></h2><p className="mt-0.5 text-muted-foreground"><T>{s.body}</T></p></div></li>)}
     </ol>
   );
 }
@@ -29,20 +30,20 @@ export default async function OnboardingPage() {
       <main className="mt-12">
         {actor.roles.length === 0 ? (
           <>
-            <h1 className="text-3xl font-semibold tracking-tight">How will you use Xskill?</h1>
-            <p className="mt-2 mb-8 text-lg text-muted-foreground">This decides which area you see.</p>
+            <h1 className="text-3xl font-semibold tracking-tight"><T>How will you use Xskill?</T></h1>
+            <p className="mt-2 mb-8 text-lg text-muted-foreground"><T>This decides which area you see.</T></p>
             <RoleChoice />
           </>
         ) : recruiter && !org ? (
           <>
-            <h1 className="text-3xl font-semibold tracking-tight">Tell candidates who you are</h1>
-            <p className="mt-2 mb-8 text-lg text-muted-foreground">They see this name when you ask for access. An administrator confirms new organisations before they can search.</p>
+            <h1 className="text-3xl font-semibold tracking-tight"><T>Tell candidates who you are</T></h1>
+            <p className="mt-2 mb-8 text-lg text-muted-foreground"><T>They see this name when you ask for access. An administrator confirms new organisations before they can search.</T></p>
             <OrganisationForm submit="Save and continue" />
           </>
         ) : recruiter ? (
           <>
-            <h1 className="text-3xl font-semibold tracking-tight">{org!.name} is set up</h1>
-            <p className="mt-2 mb-8 text-lg text-muted-foreground">{org!.status === "verified" ? "You can search right away." : "You can verify shared cards right away. Search opens once an administrator has confirmed your organisation."}</p>
+            <h1 className="text-3xl font-semibold tracking-tight"><T>{`${org!.name} is set up`}</T></h1>
+            <p className="mt-2 mb-8 text-lg text-muted-foreground"><T>{org!.status === "verified" ? "You can search right away." : "You can verify shared cards right away. Search opens once an administrator has confirmed your organisation."}</T></p>
             <Steps items={[
               { icon: FolderOpen, title: "Search by skill", body: "Results show evidence and card status. No names." },
               { icon: FileSignature, title: "Open a card", body: "Its signature is checked each time." },
@@ -52,8 +53,8 @@ export default async function OnboardingPage() {
           </>
         ) : (
           <>
-            <h1 className="text-3xl font-semibold tracking-tight">Your first skill card takes three steps</h1>
-            <p className="mt-2 mb-8 text-lg text-muted-foreground">You appear as <span className="font-mono text-ink">{actor.handle}</span>. Your name and email stay hidden until you share them.</p>
+            <h1 className="text-3xl font-semibold tracking-tight"><T>Your first skill card takes three steps</T></h1>
+            <p className="mt-2 mb-8 text-lg text-muted-foreground"><T>You appear as </T><span className="font-mono text-ink">{actor.handle}</span><T>. Your name and email stay hidden until you share them.</T></p>
             <Steps items={[
               { icon: FolderOpen, title: "Pick a work session", body: "Synthetic demo sessions are available, so you can try this without your own work." },
               { icon: SlidersHorizontal, title: "Choose what may be read", body: "Tick the event types and give consent. Nothing is read before that." },

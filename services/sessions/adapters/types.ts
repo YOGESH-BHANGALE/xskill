@@ -25,5 +25,5 @@ export interface SessionSourceAdapter {
   listSessions(candidateId: string): Promise<SessionDescriptor[]>;
   getTask(ref: string): Promise<SessionTask>;
   /** Must ask the source for the consented types only. */
-  fetchEvents(ref: string, types: readonly EventType[]): Promise<RawSessionEvent[]>;
+  fetchEvents(ref: string, types: readonly EventType[], candidateId: string): Promise<RawSessionEvent[]>;
 }

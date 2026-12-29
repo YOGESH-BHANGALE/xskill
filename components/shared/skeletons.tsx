@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { T } from "@/lib/i18n/text";
 
 /**
  * Loading placeholders. Each mirrors the size and grid of the content it stands
@@ -9,7 +10,7 @@ const times = (n: number) => Array.from({ length: n }, (_, i) => i);
 export function Loading({ children }: { children: React.ReactNode }) {
   return (
     <div role="status" aria-busy="true">
-      <span className="sr-only">Loading</span>
+      <span className="sr-only"><T>Loading</T></span>
       <div aria-hidden>{children}</div>
     </div>
   );

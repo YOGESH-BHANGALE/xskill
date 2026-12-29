@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
 import { useTranslator } from "@/lib/i18n/client";
+import { T } from "@/lib/i18n/text";
 
 const schema = z.object({ body: z.string().trim().min(10, "Write at least 10 characters.").max(2000) });
 
@@ -23,7 +24,7 @@ export function ContextForm({ claimId, canDecline = true }: { claimId: string; c
         {(p) => <Textarea {...p} {...form.register("body")} />}
       </Field>
       <div className="flex flex-wrap gap-2">
-        <PendingButton type="submit" pending={pending}>Send to a reviewer</PendingButton>
+        <PendingButton type="submit" pending={pending}><T>Send to a reviewer</T></PendingButton>
         {canDecline && <Button type="button" variant="ghost" disabled={pending} onClick={() => run(path, { body: { declined: true } }, { success: "Declined. The claim stays unverified." })}>{t("claim.declineContext")}</Button>}
       </div>
     </form>

@@ -7,6 +7,7 @@ The definitions are in `supabase/migrations`. This page explains how they fit to
 - Every table in `public` has row level security. `anon` and `authenticated` may only read, and only the rows a policy allows. They have no insert, update or delete rights.
 - Every write goes through a function that only `service_role` may call. The first argument, `p_actor`, comes from the verified session on the server, never from the request body. The function checks the person's role and ownership again.
 - Identity is a separate table that only its owner can read directly. Employers get it only from `get_authorised_identity`, which checks the grant, returns only the shared fields and records the access in the same transaction.
+- An administrator sees sign-in email addresses through `admin_list_users`, to manage accounts. No function gives an administrator the other identity fields.
 - An unknown card and a card without access give the same answer, so IDs cannot be tested.
 
 ## Tables
@@ -20,6 +21,7 @@ The definitions are in `supabase/migrations`. This page explains how they fit to
 | `user_roles` | One row per role. Only an administrator can add reviewer or administrator | Owner, administrator |
 | `employer_organisations` | Organisation and its confirmation status | Confirmed ones: signed-in users. Others: members, administrator, and candidates they contacted |
 | `employer_members` | Who belongs to an organisation | Members, administrator |
+| `connected_accounts` | A GitHub account the candidate has proved is theirs: provider, account ID, login, time. No access token | Owner only |
 
 ### Sessions and evidence
 
@@ -32,6 +34,17 @@ The definitions are in `supabase/migrations`. This page explains how they fit to
 | `workflow_runs` | Steps and provider of each run | Owner |
 
 A refused consent writes a consent row and no events.
+
+### Connected accounts
+
+The server checks the ownership code in a public gist first, then calls one of two functions. Only `service_role` may run them:
+
+| Function | What it does |
+|---|---|
+| `link_account` | Needs the candidate role. Refuses an account that already supports another candidate. Connecting again replaces the earlier account. Writes `account.connected` to the audit log |
+| `unlink_account` | Removes the connection. Sessions already added stay. Writes `account.disconnected` |
+
+The policy `read_own` lets a candidate read their own row. Two unique constraints allow one account per provider for each candidate, and one candidate for each account. The row is deleted with the profile when a person deletes their account. Audit entries name the provider, not the login.
 
 ### Claims and review
 
@@ -74,6 +87,7 @@ A refused consent writes a consent row and no events.
 | Audit entries cannot be changed or deleted | Trigger `append_only` |
 | Decisions cannot be changed | Trigger `append_only` |
 | A public key's value cannot be replaced | Trigger `guard_key` |
+| One GitHub account supports one candidate | Unique constraint on provider and account ID |
 | Registration gives only the candidate or recruiter role | Trigger `on_auth_user_created` |
 
 A person with full control of the database could switch these triggers off. The signature covers that case: the changed record no longer matches it, and the check reports "Signature invalid". A browser test does exactly this.

@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/format";
 import { translator } from "@/lib/i18n/dictionaries";
 import { requirePageOrg } from "@/services/employer";
 import { listSharedCards } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Shared cards" };
 
@@ -21,17 +22,17 @@ export default async function SharedPage() {
   return (
     <>
       <PageHeader title="Shared cards" lead="Cards that candidates shared with your organisation, and what each one lets you see." />
-      {cards.length === 0 ? <EmptyState icon={Inbox} title="Nothing shared yet">When a candidate gives you access, the card appears here.</EmptyState> : (
+      {cards.length === 0 ? <EmptyState icon={Inbox} title="Nothing shared yet"><T>When a candidate gives you access, the card appears here.</T></EmptyState> : (
         <div className="rounded-lg border">
           <Table>
-            <TableHeader><TableRow><TableHead>Card</TableHead><TableHead>Candidate</TableHead><TableHead>Identity details</TableHead><TableHead>Access</TableHead><TableHead><span className="sr-only">Action</span></TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead><T>Card</T></TableHead><TableHead><T>Candidate</T></TableHead><TableHead><T>Identity details</T></TableHead><TableHead><T>Access</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
             <TableBody>{cards.map((c) => (
               <TableRow key={c.grant_id}>
-                <TableCell className="font-medium text-ink">{c.title ?? "Access ended"}{c.title && c.is_demo && <span className="ml-2 inline-block align-middle"><DemoTag /></span>}</TableCell>
+                <TableCell className="font-medium text-ink"><T>{c.title ?? "Access ended"}</T>{c.title && c.is_demo && <span className="ml-2 inline-block align-middle"><DemoTag /></span>}</TableCell>
                 <TableCell className="font-mono text-xs">{c.handle ?? ""}</TableCell>
-                <TableCell>{c.ended_at ? "" : c.identity_fields.length ? c.identity_fields.map((f) => t(`identity.${f}`)).join(", ") : "Not shared"}</TableCell>
-                <TableCell>{c.ended_at ? `Ended ${formatDate(c.ended_at)}` : c.expires_at ? `Until ${formatDate(c.expires_at)}` : "No end date"}</TableCell>
-                <TableCell className="text-right">{c.card_id && <Button asChild size="sm" variant="outline"><Link href={`/employer/cards/${c.card_id}`} aria-label={`Open ${c.title}`}>Open</Link></Button>}</TableCell>
+                <TableCell><T>{c.ended_at ? "" : c.identity_fields.length ? c.identity_fields.map((f) => t(`identity.${f}`)).join(", ") : "Not shared"}</T></TableCell>
+                <TableCell><T>{c.ended_at ? `Ended ${formatDate(c.ended_at)}` : c.expires_at ? `Until ${formatDate(c.expires_at)}` : "No end date"}</T></TableCell>
+                <TableCell className="text-right">{c.card_id && <Button asChild size="sm" variant="outline"><Link href={`/employer/cards/${c.card_id}`} aria-label={`Open ${c.title}`}><T>Open</T></Link></Button>}</TableCell>
               </TableRow>
             ))}</TableBody>
           </Table>

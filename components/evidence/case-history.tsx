@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/format";
 import type { CaseDetail, DecisionRow } from "@/services/reviews/service";
+import { T } from "@/lib/i18n/text";
 
 export const DECISIONS: Record<DecisionRow["decision"], string> = { support: "Claim supported", correct: "Claim corrected", reject: "Claim not supported", request_context: "More context requested" };
 export const CASE_KIND = { authenticity: "Unusual pattern", context: "Added context", correction: "Correction request" } as const;
@@ -17,9 +18,9 @@ export function CaseHistory({ item, contexts, viewerId }: { item: CaseDetail; co
     <ol className="space-y-5">
       {entries.map((e) => (
         <li key={e.id} className="border-l-2 border-input pl-4">
-          <p className="font-medium text-ink">{e.title}</p><p className="text-sm text-muted-foreground">{formatDateTime(e.at)}</p>
-          {e.body && <p className="mt-1.5 max-w-prose break-words">{e.body}</p>}
-          {e.extra && <p className="mt-1.5 max-w-prose rounded-md bg-surface px-3 py-2 text-sm">New wording: {e.extra}</p>}
+          <p className="font-medium text-ink"><T>{e.title}</T></p><p className="text-sm text-muted-foreground"><T>{formatDateTime(e.at)}</T></p>
+          {e.body && <p className="mt-1.5 max-w-prose break-words"><T>{e.body}</T></p>}
+          {e.extra && <p className="mt-1.5 max-w-prose rounded-md bg-surface px-3 py-2 text-sm"><T>{`New wording: ${e.extra}`}</T></p>}
         </li>
       ))}
     </ol>

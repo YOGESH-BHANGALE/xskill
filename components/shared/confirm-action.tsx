@@ -5,6 +5,7 @@ import { PendingButton } from "@/components/shared/pending-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAction } from "@/hooks/use-action";
+import { T } from "@/lib/i18n/text";
 
 /** Says what will happen, then does it. For anything hard to undo. */
 export function ConfirmAction({ trigger, title, description, confirm, path, method = "POST", body, success, destructive = true, onDone, children }: {
@@ -18,18 +19,18 @@ export function ConfirmAction({ trigger, title, description, confirm, path, meth
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle><T>{title}</T></DialogTitle>
+          <DialogDescription><T>{description}</T></DialogDescription>
         </DialogHeader>
         {children}
         <DialogFooter>
-          <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+          <DialogClose asChild><Button variant="outline"><T>Cancel</T></Button></DialogClose>
           <PendingButton
             pending={pending}
             variant={destructive ? "destructive" : "default"}
             onClick={() => run(path, { method, body }, { success, refresh: !onDone, onSuccess: () => { setOpen(false); onDone?.(); } })}
           >
-            {confirm}
+            <T>{confirm}</T>
           </PendingButton>
         </DialogFooter>
       </DialogContent>

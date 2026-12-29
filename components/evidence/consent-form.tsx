@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAction } from "@/hooks/use-action";
 import { useTranslator } from "@/lib/i18n/client";
 import { EVENT_TYPES, PURPOSES, type EventType, type Purpose } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDecline = true }: { sessionId: string; initialPurpose?: Purpose; initialTypes?: EventType[]; canDecline?: boolean }) {
   const { t } = useTranslator();
@@ -25,7 +26,7 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
   if (pending && processing) {
     return (
       <div role="status">
-        <p className="mb-5 flex items-center gap-2.5 font-medium text-ink"><LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />Reading the agreed events, drafting claims and running checks</p>
+        <p className="mb-5 flex items-center gap-2.5 font-medium text-ink"><LoaderCircle className="size-4 animate-spin text-primary" aria-hidden /><T>Reading the agreed events, drafting claims and running checks</T></p>
         <EvidenceTimelineSkeleton />
       </div>
     );
@@ -39,7 +40,7 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
       <div className="max-w-xs space-y-1.5">
         <Label htmlFor="purpose">{t("consent.purpose")}</Label>
         <Select value={purpose} onValueChange={(v) => setPurpose(v as Purpose)}>
-          <SelectTrigger id="purpose" className="w-full"><SelectValue placeholder="Choose a purpose" /></SelectTrigger>
+          <SelectTrigger id="purpose" className="w-full"><SelectValue placeholder={<T>Choose a purpose</T>} /></SelectTrigger>
           <SelectContent>{PURPOSES.map((p) => <SelectItem key={p} value={p}>{t(`purpose.${p}`)}</SelectItem>)}</SelectContent>
         </Select>
       </div>

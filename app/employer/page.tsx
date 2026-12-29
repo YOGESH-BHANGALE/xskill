@@ -9,6 +9,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { verificationStats } from "@/services/admin/service";
 import { requirePageOrg } from "@/services/employer";
 import { listOutgoingRequests, listSharedCards } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function EmployerPage() {
   const actor = await requirePageActor("recruiter");
@@ -18,7 +19,7 @@ export default async function EmployerPage() {
   const live = shared.filter((s) => !s.ended_at);
   return (
     <>
-      <PageHeader title={org.name} lead="Search by skill, check the evidence, then ask for a name." actions={org.status === "verified" && <Button asChild><Link href="/employer/discover">Discover candidates<ArrowRight aria-hidden /></Link></Button>} />
+      <PageHeader title={org.name} lead="Search by skill, check the evidence, then ask for a name." actions={org.status === "verified" && <Button asChild><Link href="/employer/discover"><T>Discover candidates</T><ArrowRight aria-hidden /></Link></Button>} />
       <div className="space-y-6">
         {org.status === "pending" && <OrgNotice status="pending" />}
         <StatStrip items={[

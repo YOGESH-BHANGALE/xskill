@@ -3,6 +3,9 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { messagesFor, visitorLocale } from "@/lib/i18n/server";
+import { AttributeText } from "@/lib/i18n/text";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,11 +15,16 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0d1b2a" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await visitorLocale();
+  const messages = messagesFor(locale);
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full`}>
+    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        <LocaleProvider locale={locale} messages={messages}>
+          {messages && <AttributeText messages={messages} />}
+          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        </LocaleProvider>
         <Toaster position="bottom-right" />
       </body>
     </html>

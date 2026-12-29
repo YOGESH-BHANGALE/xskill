@@ -9,6 +9,7 @@ import { translator } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { claimsForSession, eventsForSession } from "@/services/evidence/queries";
 import { listSessions } from "@/services/sessions/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Evidence" };
 
@@ -19,7 +20,7 @@ export default async function EvidencePage({ searchParams }: PageProps<"/dashboa
   const sessions = (await listSessions(actor)).filter((s) => s.status === "processed");
   const current = sessions.find((s) => s.id === wanted) ?? sessions[0];
   if (!current) {
-    return <><PageHeader title={t("evidence.title")} lead={t("evidence.lead")} /><EmptyState icon={ListTree} title="No evidence yet" action={<Button asChild><Link href="/dashboard/sessions">{t("next.process.action")}</Link></Button>}>Evidence appears after you give consent for a session.</EmptyState></>;
+    return <><PageHeader title={t("evidence.title")} lead={t("evidence.lead")} /><EmptyState icon={ListTree} title="No evidence yet" action={<Button asChild><Link href="/dashboard/sessions">{t("next.process.action")}</Link></Button>}><T>Evidence appears after you give consent for a session.</T></EmptyState></>;
   }
   const [events, claims] = await Promise.all([eventsForSession(actor, current.id), claimsForSession(actor, current.id)]);
   const links = new Map<string, TimelineLink[]>();
@@ -28,9 +29,9 @@ export default async function EvidencePage({ searchParams }: PageProps<"/dashboa
     <>
       <PageHeader title={t("evidence.title")} lead={t("evidence.lead")} />
       <nav aria-label="Sessions" className="mb-6 flex flex-wrap gap-2">
-        {sessions.map((s) => <Link key={s.id} href={`/dashboard/evidence?session=${s.id}`} aria-current={s.id === current.id ? "page" : undefined} className={cn("rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-surface", s.id === current.id && "border-ink bg-ink text-white hover:bg-ink")}>{s.title}</Link>)}
+        {sessions.map((s) => <Link key={s.id} href={`/dashboard/evidence?session=${s.id}`} aria-current={s.id === current.id ? "page" : undefined} className={cn("rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-surface", s.id === current.id && "border-ink bg-ink text-white hover:bg-ink")}><T>{s.title}</T></Link>)}
       </nav>
-      <Panel title={current.title} actions={<Link href={`/dashboard/sessions/${current.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">Open session</Link>}><EvidenceTimeline events={events} links={links} t={t} /></Panel>
+      <Panel title={current.title} actions={<Link href={`/dashboard/sessions/${current.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline"><T>Open session</T></Link>}><EvidenceTimeline events={events} links={links} t={t} /></Panel>
     </>
   );
 }

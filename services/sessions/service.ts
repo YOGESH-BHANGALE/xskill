@@ -73,7 +73,7 @@ export async function processSession(actor: Actor, sessionId: string, purpose: P
     const adapter = getAdapter(session.source_id);
     const [task, rawEvents, provider] = await Promise.all([
       adapter.getTask(session.external_ref),
-      adapter.fetchEvents(session.external_ref, eventTypes),
+      adapter.fetchEvents(session.external_ref, eventTypes, actor.id),
       getTextProvider(),
     ]);
     const result = await localEngine.run({ rawEvents, task, consentedTypes: eventTypes, provider });

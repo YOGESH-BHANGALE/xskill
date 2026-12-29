@@ -13,11 +13,12 @@ import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { skillNames } from "@/lib/skill-names";
 import { userClient } from "@/lib/supabase/server";
 import { verifyCard } from "@/services/verification/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Card verification", robots: { index: false, follow: false } };
 
 function Message({ title, body }: { title: string; body: string }) {
-  return <div className="flex max-w-lg flex-col items-start gap-4 py-10"><SearchX className="size-9 text-muted-foreground" aria-hidden /><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="text-muted-foreground">{body}</p><Button asChild variant="outline"><Link href="/verify">Check another card</Link></Button></div>;
+  return <div className="flex max-w-lg flex-col items-start gap-4 py-10"><SearchX className="size-9 text-muted-foreground" aria-hidden /><h1 className="text-2xl font-semibold tracking-tight"><T>{title}</T></h1><p className="text-muted-foreground"><T>{body}</T></p><Button asChild variant="outline"><Link href="/verify"><T>Check another card</T></Link></Button></div>;
 }
 
 export default async function VerifyCardPage({ params, searchParams }: PageProps<"/verify/[cardId]">) {
@@ -37,7 +38,7 @@ export default async function VerifyCardPage({ params, searchParams }: PageProps
     <>
       <div className="no-print mb-4 flex justify-end"><PrintButton /></div>
       <VerificationView v={v} identity={shared ? "Shared with your organisation" : "Hidden"} skillNames={await skillNames(await userClient())}>
-        {actor?.roles.includes("recruiter") && <Panel title="Your organisation"><p className="mb-4 text-sm text-muted-foreground">{shared ? "The candidate shared identity details with you." : "The candidate has not shared identity details with you."}</p><Button asChild className="w-full"><Link href={`/employer/cards/${cardId}`}>Open in workspace</Link></Button></Panel>}
+        {actor?.roles.includes("recruiter") && <Panel title="Your organisation"><p className="mb-4 text-sm text-muted-foreground"><T>{shared ? "The candidate shared identity details with you." : "The candidate has not shared identity details with you."}</T></p><Button asChild className="w-full"><Link href={`/employer/cards/${cardId}`}><T>Open in workspace</T></Link></Button></Panel>}
       </VerificationView>
     </>
   );

@@ -11,6 +11,7 @@ import { searchSchema } from "@/lib/validation/schemas";
 import { requirePageOrg } from "@/services/employer";
 import { listSkillCatalogue } from "@/services/evidence/queries";
 import { PAGE_SIZE, searchCards } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Discover candidates" };
 const EVIDENCE = ["test_run", "code_edit", "error_observed", "debug_inspection", "version_commit"] as const;
@@ -36,9 +37,9 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/employe
     <>
       {header}
       <SearchForm key={JSON.stringify(filters)} initial={filters} categories={categories} evidence={EVIDENCE.map((e) => ({ value: e, label: t(`event.${e}`) }))} />
-      {hits.length === 0 ? <EmptyState icon={SearchX} title="No cards match">Try a broader word or remove a filter.</EmptyState> : (
+      {hits.length === 0 ? <EmptyState icon={SearchX} title="No cards match"><T>Try a broader word or remove a filter.</T></EmptyState> : (
         <>
-          <p className="mb-3 text-sm text-muted-foreground" role="status">{plural(total, "card")}</p>
+          <p className="mb-3 text-sm text-muted-foreground" role="status"><T>{plural(total, "card")}</T></p>
           <ul className="divide-y rounded-lg border">{hits.map((h) => <CardResult key={h.card_id} hit={h} skills={names} />)}</ul>
           <Pager page={page} total={total} size={PAGE_SIZE} href={href} />
         </>

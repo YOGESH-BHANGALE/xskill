@@ -6,9 +6,9 @@ const PRIVATE = /^\/(dashboard|employer|reviewer|admin|onboarding)(\/|$)/;
 
 function contentSecurityPolicy(nonce: string | null) {
   const dev = process.env.NODE_ENV === "development";
-  // Signed-in and verification pages render per request, so each response gets a
-  // nonce. Marketing pages are static and cannot carry one.
-  const script = nonce ? `'self' 'nonce-${nonce}' 'strict-dynamic'` : "'self' 'unsafe-inline'";
+  // Every page renders per request, so each one gets its own nonce. Only
+  // responses that are not pages go without.
+  const script = nonce ? `'self' 'nonce-${nonce}' 'strict-dynamic'` : "'self'";
   return [
     "default-src 'self'",
     `script-src ${script}${dev ? " 'unsafe-eval'" : ""}`,
@@ -30,7 +30,7 @@ function contentSecurityPolicy(nonce: string | null) {
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const nonce = APP.test(pathname) ? btoa(crypto.randomUUID()) : null;
+  const nonce = pathname.startsWith("/api/") ? null : btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce);
   const forward = () => {
     const headers = new Headers(request.headers);
@@ -44,7 +44,7 @@ export async function proxy(request: NextRequest) {
 
   const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   let signedIn = false;
-  if (hasSession && (nonce || pathname.startsWith("/api"))) {
+  if (hasSession && (APP.test(pathname) || pathname.startsWith("/api"))) {
     const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
       cookieOptions: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false },
       cookies: {

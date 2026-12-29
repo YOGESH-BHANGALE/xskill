@@ -8,6 +8,7 @@ import { PendingButton } from "@/components/shared/pending-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
 import { decisionSchema } from "@/lib/validation/schemas";
+import { T } from "@/lib/i18n/text";
 
 type Values = z.input<typeof decisionSchema>;
 const CHOICES: { value: Values["decision"]; label: string; help: string }[] = [
@@ -25,16 +26,16 @@ export function DecisionForm({ caseId, claim, appeal }: { caseId: string; claim:
   return (
     <form method="post" noValidate className="space-y-5" onSubmit={form.handleSubmit((v) => run(`/api/reviews/${caseId}/decision`, { body: v.decision === "correct" ? v : { ...v, correctedText: "", correctedTextMr: "" } }, { success: "Decision recorded" }))}>
       <fieldset>
-        <legend className="sr-only">Decision</legend>
+        <legend className="sr-only"><T>Decision</T></legend>
         <div className="space-y-2">
           {CHOICES.filter((c) => !appeal || c.value !== "request_context").map((c) => (
             <label key={c.value} className="flex cursor-pointer gap-3 rounded-md border border-input px-3.5 py-3 has-checked:border-ink has-checked:bg-surface has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
               <input type="radio" value={c.value} className="mt-1 accent-[var(--primary)]" {...form.register("decision")} />
-              <span><span className="block text-sm font-medium text-ink">{c.label}</span><span className="block text-sm text-muted-foreground">{c.help}</span></span>
+              <span><span className="block text-sm font-medium text-ink"><T>{c.label}</T></span><span className="block text-sm text-muted-foreground"><T>{c.help}</T></span></span>
             </label>
           ))}
         </div>
-        {e.decision && <p role="alert" className="mt-2 text-sm text-destructive">Choose a decision.</p>}
+        {e.decision && <p role="alert" className="mt-2 text-sm text-destructive"><T>Choose a decision.</T></p>}
       </fieldset>
       {decision === "correct" && (
         <>
@@ -43,7 +44,7 @@ export function DecisionForm({ caseId, claim, appeal }: { caseId: string; claim:
         </>
       )}
       <Field id="reason" label={decision === "request_context" ? "What is missing" : "Reason"} hint="The candidate reads this. It is stored permanently." error={e.reason?.message}>{(p) => <Textarea {...p} {...form.register("reason")} />}</Field>
-      <PendingButton type="submit" className="w-full" pending={pending}>Record decision</PendingButton>
+      <PendingButton type="submit" className="w-full" pending={pending}><T>Record decision</T></PendingButton>
     </form>
   );
 }

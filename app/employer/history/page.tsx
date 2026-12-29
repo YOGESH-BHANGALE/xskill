@@ -8,6 +8,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { pageNumber } from "@/lib/validation/schemas";
 import { listChecks, requirePageOrg } from "@/services/employer";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Verification history" };
 
@@ -19,15 +20,15 @@ export default async function HistoryPage({ searchParams }: PageProps<"/employer
   return (
     <>
       <PageHeader title="Verification history" lead="Every check made by someone in your organisation." />
-      {list.length === 0 ? <EmptyState icon={History} title="No checks yet">Checks appear here as soon as you open a card.</EmptyState> : (
+      {list.length === 0 ? <EmptyState icon={History} title="No checks yet"><T>Checks appear here as soon as you open a card.</T></EmptyState> : (
         <>
           <div className="rounded-lg border">
             <Table>
-              <TableHeader><TableRow><TableHead>Card</TableHead><TableHead>Version</TableHead><TableHead>Result</TableHead><TableHead>Checked</TableHead><TableHead>Time taken</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead><T>Card</T></TableHead><TableHead><T>Version</T></TableHead><TableHead><T>Result</T></TableHead><TableHead><T>Checked</T></TableHead><TableHead><T>Time taken</T></TableHead></TableRow></TableHeader>
               <TableBody>{list.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="font-medium text-ink">{c.skill_cards ? <Link href={`/employer/cards/${c.card_id}`} className="underline-offset-4 hover:underline">{c.skill_cards.title}</Link> : "No longer visible to you"}</TableCell>
-                  <TableCell>{c.version ?? "Unsigned"}</TableCell><TableCell><ResultStatus result={c.result} /></TableCell><TableCell>{formatDateTime(c.created_at)}</TableCell><TableCell>{c.duration_ms} ms</TableCell>
+                  <TableCell className="font-medium text-ink">{c.skill_cards ? <Link href={`/employer/cards/${c.card_id}`} className="underline-offset-4 hover:underline"><T>{c.skill_cards.title}</T></Link> : <T>No longer visible to you</T>}</TableCell>
+                  <TableCell><T>{c.version ?? "Unsigned"}</T></TableCell><TableCell><ResultStatus result={c.result} /></TableCell><TableCell><T>{formatDateTime(c.created_at)}</T></TableCell><TableCell><T>{`${c.duration_ms} ms`}</T></TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>

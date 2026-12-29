@@ -4,6 +4,7 @@ import { DemoLogins, LoginForm } from "@/components/forms/auth-forms";
 import { getActor, homeFor } from "@/lib/auth/session";
 import { isDemoMode } from "@/lib/env";
 import { DEMO_ACCOUNTS, type DemoKey } from "@/services/demo-accounts";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -13,12 +14,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (actor) redirect(homeFor(actor));
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight">Sign in to Xskill</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight"><T>Sign in to Xskill</T></h1>
       <LoginForm next={typeof next === "string" ? next : undefined} linkError={error === "link"} />
       {isDemoMode() && (
         <section className="mt-10 border-t pt-6">
-          <h2 className="text-sm font-semibold">Demo accounts</h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">Synthetic people and data. Select one to sign in.</p>
+          <h2 className="text-sm font-semibold"><T>Demo accounts</T></h2>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground"><T>Synthetic people and data. Select one to sign in.</T></p>
           <DemoLogins accounts={(Object.keys(DEMO_ACCOUNTS) as DemoKey[]).map((key) => ({ key, label: DEMO_ACCOUNTS[key].label, about: DEMO_ACCOUNTS[key].about }))} />
         </section>
       )}

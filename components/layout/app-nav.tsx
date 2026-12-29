@@ -14,6 +14,7 @@ import { useTranslator } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/domain";
+import { T } from "@/lib/i18n/text";
 
 function useText() {
   const { t } = useTranslator();
@@ -27,7 +28,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
     <nav aria-label={AREAS[role].label} className="space-y-6">
       {NAV[role].map((g, i) => (
         <div key={i}>
-          {g.title && <p className="mb-1.5 px-3 text-xs text-white/50">{text(g.title)}</p>}
+          {g.title && <p className="mb-1.5 px-3 text-xs text-white/50"><T>{text(g.title)}</T></p>}
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const active = item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
@@ -36,7 +37,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
                   <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
                     className={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-[#2fb984]", active && "bg-white/10 font-medium text-white")}>
                     <item.icon className={cn("size-4 shrink-0", active && "text-[#48c896]")} aria-hidden />
-                    {text(item)}
+                    <T>{text(item)}</T>
                   </Link>
                 </li>
               );
@@ -68,7 +69,7 @@ export function LanguageMenu({ className }: { className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" disabled={pending} className={className} aria-label={`${t("common.language")}: ${locale === "mr" ? "मराठी" : "English"}`}><Languages aria-hidden />{locale === "mr" ? "मराठी" : "English"}</Button>
+        <Button variant="ghost" disabled={pending} className={className} aria-label={`${t("common.language")}: ${locale === "mr" ? "मराठी" : "English"}`}><Languages aria-hidden /><span lang={locale}>{locale === "mr" ? "मराठी" : "English"}</span></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {([["en", "English"], ["mr", "मराठी"]] as const).map(([value, label]) => (
@@ -88,9 +89,9 @@ export function AccountMenu({ handle, email, roles, current }: { handle: string;
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button variant="ghost" aria-label={`Account ${handle}`}><UserRound aria-hidden /><span className="hidden font-mono text-xs sm:inline">{handle}</span></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="font-normal"><span className="block text-sm break-all">{email}</span><span className="block text-xs text-muted-foreground">{AREAS[current].label}</span></DropdownMenuLabel>
+        <DropdownMenuLabel className="font-normal"><span className="block text-sm break-all">{email}</span><span className="block text-xs text-muted-foreground"><T>{AREAS[current].label}</T></span></DropdownMenuLabel>
         {others.length > 0 && <DropdownMenuSeparator />}
-        {others.map((r) => <DropdownMenuItem key={r} asChild><Link href={AREAS[r].href}>Switch to {AREAS[r].label.toLowerCase()} area</Link></DropdownMenuItem>)}
+        {others.map((r) => <DropdownMenuItem key={r} asChild><Link href={AREAS[r].href}><T>{`Switch to ${AREAS[r].label.toLowerCase()} area`}</T></Link></DropdownMenuItem>)}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}><LogOut aria-hidden />{t("common.signOut")}</DropdownMenuItem>
       </DropdownMenuContent>

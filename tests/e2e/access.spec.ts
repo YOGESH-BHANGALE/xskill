@@ -71,7 +71,7 @@ test("pages send protective headers and leak no server secrets", async ({ page }
   }
 });
 
-const PAGES = { public: ["/", "/demo", "/verify", "/login", "/register", "/security"], "Candidate A": ["/dashboard", "/dashboard/cards", "/dashboard/sharing", "/dashboard/settings"], "Employer A": ["/employer", "/employer/discover", "/employer/compare"], "Reviewer 1": ["/reviewer"], Administrator: ["/admin", "/admin/users", "/admin/ai"] };
+const PAGES = { public: ["/", "/demo", "/verify", "/login", "/register", "/security", "/privacy", "/terms"], "Candidate A": ["/dashboard", "/dashboard/cards", "/dashboard/sharing", "/dashboard/settings"], "Employer A": ["/employer", "/employer/discover", "/employer/compare"], "Reviewer 1": ["/reviewer"], Administrator: ["/admin", "/admin/users", "/admin/ai"] };
 for (const [who, paths] of Object.entries(PAGES)) {
   test(`accessibility: ${who}`, async ({ browser }) => {
     const { page } = who === "public" ? await newPerson(browser) : await signInDemo(browser, who);

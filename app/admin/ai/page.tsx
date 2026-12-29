@@ -3,6 +3,7 @@ import { AiForm } from "@/components/admin/ai-form";
 import { PageHeader } from "@/components/shared/page";
 import { requirePageActor } from "@/lib/auth/session";
 import { aiSetting, providerStatus } from "@/services/ai/settings";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "AI providers" };
 const ABOUT: Record<string, { label: string; detail: string }> = {
@@ -19,7 +20,7 @@ export default async function AiPage() {
     <>
       <PageHeader title="AI providers" lead="AI may only word summaries. It cannot add evidence, decide an outcome or take part in signing. If it fails or strays from the evidence, standard wording is used." />
       <AiForm options={providerStatus().map((p) => ({ ...p, ...ABOUT[p.id]! }))} provider={s.provider} model={s.model ?? ""} />
-      <p className="mt-6 max-w-2xl text-sm text-muted-foreground">Keys are read from server environment variables. They are not stored in the database or shown here.</p>
+      <p className="mt-6 max-w-2xl text-sm text-muted-foreground"><T>Keys are read from server environment variables. They are not stored in the database or shown here.</T></p>
     </>
   );
 }

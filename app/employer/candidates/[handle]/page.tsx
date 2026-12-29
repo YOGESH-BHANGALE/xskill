@@ -10,6 +10,7 @@ import { orNotFound } from "@/lib/ids";
 import { skillNames } from "@/lib/skill-names";
 import { requirePageOrg } from "@/services/employer";
 import { getCandidateForEmployer } from "@/services/permissions/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function CandidatePage({ params }: PageProps<"/employer/candidates/[handle]">) {
   const { handle } = await params;
@@ -28,18 +29,18 @@ export default async function CandidatePage({ params }: PageProps<"/employer/can
             {c.cards.map((k) => (
               <li key={k.cardId} className="flex flex-wrap items-start justify-between gap-4 px-5 py-5">
                 <div className="min-w-0 flex-1 basis-72">
-                  <div className="flex flex-wrap items-center gap-3"><h3 className="font-semibold">{k.title}</h3><CardStatus status={k.status} t={t} /></div>
-                  <p className="mt-1.5 max-w-prose text-sm">{k.claim}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{plural(k.evidenceCount, "evidence event")} · version {k.version} · signed {formatDate(k.signedAt)}</p>
+                  <div className="flex flex-wrap items-center gap-3"><h3 className="font-semibold"><T>{k.title}</T></h3><CardStatus status={k.status} t={t} /></div>
+                  <p lang="en" className="mt-1.5 max-w-prose text-sm">{k.claim}</p>
+                  <p className="mt-2 text-sm text-muted-foreground"><T>{`${plural(k.evidenceCount, "evidence event")} · version ${k.version} · signed ${formatDate(k.signedAt)}`}</T></p>
                 </div>
-                <Button asChild size="sm"><Link href={`/employer/cards/${k.cardId}`} aria-label={`Verify ${k.title}`}>Verify</Link></Button>
+                <Button asChild size="sm"><Link href={`/employer/cards/${k.cardId}`} aria-label={`Verify ${k.title}`}><T>Verify</T></Link></Button>
               </li>
             ))}
           </ul>
         </Panel>
         <aside className="space-y-6">
-          <Panel title="Skills with evidence"><ul className="space-y-1.5 text-sm">{skills.map((s) => <li key={s}>{names.get(s) ?? s}</li>)}{skills.length === 0 && <li className="text-muted-foreground">None right now</li>}</ul></Panel>
-          <Panel title="Identity"><p className="text-sm text-muted-foreground">{c.cards.some((k) => k.identityFields.length) ? "Some details are shared with you. Open the card to see them." : "Hidden. Open a card to ask for access."}</p></Panel>
+          <Panel title="Skills with evidence"><ul className="space-y-1.5 text-sm">{skills.map((s) => <li key={s}><T>{names.get(s) ?? s}</T></li>)}{skills.length === 0 && <li className="text-muted-foreground"><T>None right now</T></li>}</ul></Panel>
+          <Panel title="Identity"><p className="text-sm text-muted-foreground"><T>{c.cards.some((k) => k.identityFields.length) ? "Some details are shared with you. Open the card to see them." : "Hidden. Open a card to ask for access."}</T></p></Panel>
         </aside>
       </div>
     </>

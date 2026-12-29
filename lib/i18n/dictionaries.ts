@@ -1,7 +1,8 @@
 import type { Locale } from "@/types/domain";
 
 /**
- * Interface text for the candidate area and the verification page. IDs, hashes,
+ * Text that needs a key, such as navigation and claim summaries. Everything else
+ * is looked up by its English wording through <T>. IDs, hashes,
  * test names and signatures are data, so they never pass through here.
  */
 const en = {

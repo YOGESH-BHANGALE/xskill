@@ -15,6 +15,10 @@ const schema = z.object({
   OPENAI_COMPATIBLE_BASE_URL: z.url().optional(),
   OPENAI_COMPATIBLE_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  GITHUB_API_URL: z.url().default("https://api.github.com"),
+  GITHUB_TOKEN: z.string().optional(),
+  OPERATOR_NAME: z.string().optional(),
+  OPERATOR_CONTACT: z.string().optional(),
 });
 
 let cached: z.infer<typeof schema> | undefined;

@@ -5,6 +5,7 @@ import { PageHeader, Panel, StatStrip } from "@/components/shared/page";
 import { requirePageActor } from "@/lib/auth/session";
 import { translator } from "@/lib/i18n/dictionaries";
 import { adminOverview, verificationStats } from "@/services/admin/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function AdminPage() {
   const actor = await requirePageActor("admin");
@@ -12,9 +13,9 @@ export default async function AdminPage() {
   const t = translator("en");
   return (
     <>
-      <PageHeader title="Overview" lead="Totals only. Administrators cannot open candidate identities or session evidence." />
+      <PageHeader title="Overview" lead="Totals only. Administrators see sign-in emails in the user list, but no other identity details and no session evidence." />
       <div className="space-y-6">
-        {o.pendingOrganisations > 0 && <p className="rounded-md border border-cyan/30 bg-cyan-soft px-4 py-3">{o.pendingOrganisations} {o.pendingOrganisations === 1 ? "organisation is" : "organisations are"} waiting for confirmation. <Link href="/admin/organisations" className="font-medium text-cyan underline underline-offset-4">Review</Link></p>}
+        {o.pendingOrganisations > 0 && <p className="rounded-md border border-cyan/30 bg-cyan-soft px-4 py-3"><T>{`${o.pendingOrganisations} ${o.pendingOrganisations === 1 ? "organisation is" : "organisations are"} waiting for confirmation. `}</T><Link href="/admin/organisations" className="font-medium text-cyan underline underline-offset-4"><T>Review</T></Link></p>}
         <StatStrip items={[
           { label: "Users", value: o.users, href: "/admin/users" }, { label: "Organisations", value: o.organisations, href: "/admin/organisations" }, { label: "Sessions processed", value: o.sessionsProcessed },
           { label: "Signed cards", value: o.signedCards }, { label: "Revoked cards", value: o.revokedCards }, { label: "Verifications", value: v.total, href: "/admin/verifications" },

@@ -24,6 +24,7 @@ import { checkVersion } from "@/services/cards/check";
 import { getCard, shareUrl } from "@/services/cards/service";
 import { getClaim, listSkillCatalogue } from "@/services/evidence/queries";
 import { listCandidateCases } from "@/services/reviews/service";
+import { T } from "@/lib/i18n/text";
 
 export default async function CardPage({ params, searchParams }: PageProps<"/dashboard/cards/[id]">) {
   const [{ id }, { v }] = await Promise.all([params, searchParams]);
@@ -53,17 +54,17 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
   return (
     <>
       <PageHeader back={{ href: "/dashboard/cards", label: t("cards.title") }} title={card.title}
-        actions={signed && <Button asChild variant="outline"><Link href={`/dashboard/cards/${id}/print?v=${row.version}`}><Printer aria-hidden />Print view</Link></Button>} />
+        actions={signed && <Button asChild variant="outline"><Link href={`/dashboard/cards/${id}/print?v=${row.version}`}><Printer aria-hidden /><T>Print view</T></Link></Button>} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {active && (
             <section aria-label="Your approval" className="rounded-lg border border-cyan/30 bg-cyan-soft p-5">
-              <h2 className="font-semibold">{row.status === "draft" ? "Read this draft before you approve it" : "Approved. Sign it to make it verifiable"}</h2>
+              <h2 className="font-semibold"><T>{row.status === "draft" ? "Read this draft before you approve it" : "Approved. Sign it to make it verifiable"}</T></h2>
               <p className="mt-1 mb-4 text-sm text-foreground">
-                {content.outcome !== "supported" ? "The claim is not supported by its evidence yet, so this draft cannot be approved." : row.status === "draft" ? "Check the claim, the evidence and the limitations. After signing, this version can never be changed." : "Signing fixes every field shown here. A later correction becomes a new version."}
-                {row.change_note && ` Reason for this version: ${row.change_note}`}
+                <T>{content.outcome !== "supported" ? "The claim is not supported by its evidence yet, so this draft cannot be approved." : row.status === "draft" ? "Check the claim, the evidence and the limitations. After signing, this version can never be changed." : "Signing fixes every field shown here. A later correction becomes a new version."}</T>
+                <T>{row.change_note && ` Reason for this version: ${row.change_note}`}</T>
               </p>
-              <div className="flex flex-wrap items-center gap-3"><ApprovalActions cardId={id} version={row.version} status={row.status as "draft" | "approved"} canApprove={content.outcome === "supported"} />{content.outcome !== "supported" && claim && <Button asChild variant="outline"><Link href={`/dashboard/sessions/${claim.session_id}`}>See what is missing</Link></Button>}</div>
+              <div className="flex flex-wrap items-center gap-3"><ApprovalActions cardId={id} version={row.version} status={row.status as "draft" | "approved"} canApprove={content.outcome === "supported"} />{content.outcome !== "supported" && claim && <Button asChild variant="outline"><Link href={`/dashboard/sessions/${claim.session_id}`}><T>See what is missing</T></Link></Button>}</div>
             </section>
           )}
           <SkillRecord
@@ -71,9 +72,9 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
             status={signed ? <ResultStatus result={check.result} /> : <CardStatus status={row.status} t={t} />} version={row.version} issuedAt={row.signed_at} hash={row.payload_hash}
             identity="Hidden" limitations={content.limitations} synthetic={card.is_demo} summary={<SummaryText en={content.summary.en} mr={content.summary.mr} />}
           />
-          {signed && check.result !== "valid" && <p className="rounded-md bg-surface px-4 py-3 text-sm">{RESULTS[check.result].detail}</p>}
+          {signed && check.result !== "valid" && <p className="rounded-md bg-surface px-4 py-3 text-sm"><T>{RESULTS[check.result].detail}</T></p>}
           <Panel title="Why this skill is claimed"><EvidenceGraph skills={content.skillSlugs.map(skillName)} title={content.title} evidence={content.evidence} signed={signed && check.signature?.valid ? { version: row.version, hash: row.payload_hash! } : null} /></Panel>
-          <Panel title={t("claim.why")} actions={<OutcomeStatus outcome={content.outcome} t={t} />}><Completeness checks={claim && !signed ? claim.checks : content.checks} />{content.humanReviewed && <p className="mt-4 text-sm text-muted-foreground">A reviewer has assessed this claim.</p>}</Panel>
+          <Panel title={t("claim.why")} actions={<OutcomeStatus outcome={content.outcome} t={t} />}><Completeness checks={claim && !signed ? claim.checks : content.checks} />{content.humanReviewed && <p className="mt-4 text-sm text-muted-foreground"><T>A reviewer has assessed this claim.</T></p>}</Panel>
           {signed && check.signature && <Panel title="Signature" description={`Checked ${formatDateTime(check.checkedAt)}`}><SignatureDetails check={check.signature} record={{ payloadHash: row.payload_hash!, signature: row.signature!, keyId: row.key_id! }} /></Panel>}
         </div>
         <aside className="space-y-6">
@@ -85,7 +86,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
               </Panel>
               <Panel title="Employers">
                 <ListingSwitch cardId={id} listed={card.is_listed} />
-                <Button asChild variant="outline" className="mt-5 w-full"><Link href={`/dashboard/sharing?card=${id}`}>Give one employer access</Link></Button>
+                <Button asChild variant="outline" className="mt-5 w-full"><Link href={`/dashboard/sharing?card=${id}`}><T>Give one employer access</T></Link></Button>
               </Panel>
             </>
           )}
@@ -95,7 +96,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
               {versions.map((x) => (
                 <li key={x.id}>
                   <Link href={`/dashboard/cards/${id}?v=${x.version}`} aria-current={x.id === row.id ? "page" : undefined} className={cn("flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-sm hover:bg-surface", x.id === row.id && "border-ink")}>
-                    <span><span className="block font-medium text-ink">Version {x.version}</span><span className="block text-muted-foreground">{formatDate(x.signed_at ?? x.created_at, actor.locale)}</span></span><CardStatus status={x.status} t={t} />
+                    <span><span className="block font-medium text-ink"><T>{`Version ${x.version}`}</T></span><span className="block text-muted-foreground"><T>{formatDate(x.signed_at ?? x.created_at, actor.locale)}</T></span></span><CardStatus status={x.status} t={t} />
                   </Link>
                 </li>
               ))}
@@ -104,13 +105,13 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
           {!revoked && (
             <Panel title="Change or withdraw">
               <div className="space-y-3">
-                {review ? <p className="text-sm text-muted-foreground">This claim is under review. <Link href={`/dashboard/reviews/${review.id}`} className="font-medium text-primary underline-offset-4 hover:underline">Open the case</Link></p>
-                  : card.claim_id && <NoteDialog trigger={<Button variant="outline" className="w-full"><PenLine aria-hidden />Request a correction</Button>} title="What should be corrected?" description="A reviewer compares your note with the evidence. An accepted correction becomes a new version for you to approve." label="Your note" field="note" path={`/api/cards/${id}/correction`} confirm="Send to a reviewer" success="Correction requested" min={10} max={600} />}
-                {card.status === "signed" && <NoteDialog trigger={<Button variant="destructive" className="w-full"><Ban aria-hidden />Revoke card</Button>} title="Revoke this card?" description="Every link and employer will see it as revoked. This cannot be undone. The signed record itself is kept." label="Reason, only visible to you" field="reason" path={`/api/cards/${id}/revoke`} confirm="Revoke card" success="Card revoked" max={300} destructive />}
+                {review ? <p className="text-sm text-muted-foreground"><T>This claim is under review. </T><Link href={`/dashboard/reviews/${review.id}`} className="font-medium text-primary underline-offset-4 hover:underline"><T>Open the case</T></Link></p>
+                  : card.claim_id && <NoteDialog trigger={<Button variant="outline" className="w-full"><PenLine aria-hidden /><T>Request a correction</T></Button>} title="What should be corrected?" description="A reviewer compares your note with the evidence. An accepted correction becomes a new version for you to approve." label="Your note" field="note" path={`/api/cards/${id}/correction`} confirm="Send to a reviewer" success="Correction requested" min={10} max={600} />}
+                {card.status === "signed" && <NoteDialog trigger={<Button variant="destructive" className="w-full"><Ban aria-hidden /><T>Revoke card</T></Button>} title="Revoke this card?" description="Every link and employer will see it as revoked. This cannot be undone. The signed record itself is kept." label="Reason, only visible to you" field="reason" path={`/api/cards/${id}/revoke`} confirm="Revoke card" success="Card revoked" max={300} destructive />}
               </div>
             </Panel>
           )}
-          {revoked && <Panel title="Revoked"><p className="text-sm text-muted-foreground">{card.revoked_at && formatDateTime(card.revoked_at, actor.locale)}{card.revoked_reason && `. ${card.revoked_reason}`}</p></Panel>}
+          {revoked && <Panel title="Revoked"><p className="text-sm text-muted-foreground"><T>{card.revoked_at && formatDateTime(card.revoked_at, actor.locale)}</T>{card.revoked_reason && `. ${card.revoked_reason}`}</p></Panel>}
         </aside>
       </div>
     </>

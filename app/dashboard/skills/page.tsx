@@ -8,6 +8,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { translator } from "@/lib/i18n/dictionaries";
 import { listCandidateSkills } from "@/services/evidence/queries";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "My skills" };
 
@@ -27,11 +28,11 @@ export default async function SkillsPage() {
             <li key={s.slug} className="grid gap-x-6 gap-y-3 px-5 py-5 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
               <div>
                 <h2 className="font-semibold">{mr ? s.name_mr : s.name}</h2>
-                <p className="text-sm text-muted-foreground">{s.description}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{mr ? s.skill_categories.name_mr : s.skill_categories.name} · {s.evidenceCount} evidence events · {t("common.updated")} {formatDate(s.updatedAt, actor.locale)}</p>
+                <p className="text-sm text-muted-foreground"><T>{s.description}</T></p>
+                <p className="mt-1 text-sm text-muted-foreground"><T>{`${mr ? s.skill_categories.name_mr : s.skill_categories.name} · ${s.evidenceCount} evidence events · ${t("common.updated")} ${formatDate(s.updatedAt, actor.locale)}`}</T></p>
               </div>
               <div className="flex flex-wrap gap-2"><OutcomeStatus outcome={s.outcome} t={t} />{s.signed && <Status tone="info" icon={FileSignature}>{t("card.signed")}</Status>}</div>
-              <Button asChild variant="outline" className="w-fit"><Link href={s.cardId ? `/dashboard/cards/${s.cardId}` : `/dashboard/sessions/${s.sessionId}`}>{s.cardId ? "Open card" : "See evidence"}</Link></Button>
+              <Button asChild variant="outline" className="w-fit"><Link href={s.cardId ? `/dashboard/cards/${s.cardId}` : `/dashboard/sessions/${s.sessionId}`}><T>{s.cardId ? "Open card" : "See evidence"}</T></Link></Button>
             </li>
           ))}
         </ul>

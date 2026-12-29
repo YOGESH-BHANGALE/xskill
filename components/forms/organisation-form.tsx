@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
 import { organisationSchema } from "@/lib/validation/schemas";
+import { T } from "@/lib/i18n/text";
 
 type Values = z.input<typeof organisationSchema>;
 export function OrganisationForm({ initial, submit }: { initial?: Values; submit: string }) {
@@ -21,7 +22,7 @@ export function OrganisationForm({ initial, submit }: { initial?: Values; submit
       <Field id="website" label="Website" optional error={e.website?.message}>{(p) => <Input {...p} type="url" placeholder="https://example.com" {...form.register("website")} />}</Field>
       <Field id="industry" label="Industry" optional error={e.industry?.message}>{(p) => <Input {...p} {...form.register("industry")} />}</Field>
       <Field id="description" label="What you do" optional hint="Candidates see this when you ask for access." error={e.description?.message}>{(p) => <Textarea {...p} {...form.register("description")} />}</Field>
-      <PendingButton type="submit" pending={pending}>{submit}</PendingButton>
+      <PendingButton type="submit" pending={pending}><T>{submit}</T></PendingButton>
     </form>
   );
 }

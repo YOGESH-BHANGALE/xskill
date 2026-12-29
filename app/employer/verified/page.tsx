@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requirePageActor } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { listChecks, requirePageOrg, type CheckRow } from "@/services/employer";
+import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Verified cards" };
 
@@ -20,15 +21,15 @@ export default async function VerifiedPage() {
   return (
     <>
       <PageHeader title="Verified cards" lead="Cards that were valid when your organisation last opened them. Open one to check it again now." />
-      {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover">Discover candidates</Link></Button>}>Open any card and its signature is checked.</EmptyState> : (
+      {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover"><T>Discover candidates</T></Link></Button>}><T>Open any card and its signature is checked.</T></EmptyState> : (
         <ul className="divide-y rounded-lg border">
           {valid.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
               <div>
-                <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">{c.skill_cards!.title}{c.skill_cards!.is_demo && <DemoTag />}</p>
-                <p className="text-sm text-muted-foreground">Version {c.version}. Valid when checked {formatDateTime(c.created_at)}</p>
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-ink"><T>{c.skill_cards!.title}</T>{c.skill_cards!.is_demo && <DemoTag />}</p>
+                <p className="text-sm text-muted-foreground"><T>{`Version ${c.version}. Valid when checked ${formatDateTime(c.created_at)}`}</T></p>
               </div>
-              <Button asChild size="sm" variant="outline"><Link href={`/employer/cards/${c.card_id}`} aria-label={`Check ${c.skill_cards!.title} again`}>Check again</Link></Button>
+              <Button asChild size="sm" variant="outline"><Link href={`/employer/cards/${c.card_id}`} aria-label={`Check ${c.skill_cards!.title} again`}><T>Check again</T></Link></Button>
             </li>
           ))}
         </ul>
