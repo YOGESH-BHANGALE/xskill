@@ -28,6 +28,7 @@ export function createAuthEmulator({ pool, jwtSecret, baseUrl }) {
   const secret = new TextEncoder().encode(jwtSecret);
   const flows = new Map(); // one-time codes, in memory
   const inbox = [];
+  const fakeGoogle = process.env.XSKILL_STACK === "e2e"; // browser tests only: an invented Google account, no contact with Google
   const one = async (sql, args) => (await pool.query(sql, args)).rows[0];
 
   async function issue(user, session) {
@@ -73,7 +74,7 @@ export function createAuthEmulator({ pool, jwtSecret, baseUrl }) {
 
   const routes = {
     "GET /health": async () => ({ name: "xskill-auth-emulator" }),
-    "GET /settings": async () => ({ external: { email: true }, disable_signup: false, mailer_autoconfirm: true }),
+    "GET /settings": async () => ({ external: { email: true, google: fakeGoogle }, disable_signup: false, mailer_autoconfirm: true }),
     "GET /.well-known/jwks.json": async () => ({ keys: [] }),
     "GET /inbox": async () => inbox,
     "POST /signup": async (_, b) => issue(await createUser({ email: b.email, password: b.password, meta: b.data })),
@@ -137,6 +138,18 @@ export function createAuthEmulator({ pool, jwtSecret, baseUrl }) {
         flows.set(code, { ...f, expires: Date.now() + 300_000 });
         to.searchParams.set("code", code);
       }
+      return { redirect: to.toString() };
+    },
+    "GET /authorize": async (_, __, q) => {
+      if (!fakeGoogle || q.get("provider") !== "google") throw new AuthError(400, "validation_failed", "Unsupported provider: provider is not enabled");
+      const to = new URL(q.get("redirect_to"));
+      if (!["localhost", "127.0.0.1"].includes(to.hostname)) throw new AuthError(400, "validation_failed", "redirect not allowed");
+      const id = randomBytes(4).toString("hex");
+      const u = await createUser({ email: `google-${id}@test.example`, password: randomBytes(24).toString("hex"), meta: { full_name: `Google Person ${id}` } });
+      await pool.query("update auth.users set raw_app_meta_data=$2 where id=$1", [u.id, { provider: "google", providers: ["google"] }]);
+      const code = randomBytes(24).toString("base64url");
+      flows.set(code, { userId: u.id, challenge: q.get("code_challenge"), expires: Date.now() + 300_000 });
+      to.searchParams.set("code", code);
       return { redirect: to.toString() };
     },
     "POST /admin/users": async (req, b) => {

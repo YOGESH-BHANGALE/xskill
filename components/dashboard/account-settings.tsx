@@ -17,7 +17,7 @@ import { changePassword, signOut } from "@/lib/auth/actions";
 import { changePasswordSchema, type ChangePassword } from "@/lib/validation/schemas";
 import { T, useTr } from "@/lib/i18n/text";
 
-export function AccountSettings({ deletes }: { deletes: string }) {
+export function AccountSettings({ deletes, hasPassword }: { deletes: string; hasPassword: boolean }) {
   const router = useRouter();
   const tr = useTr();
   const [pending, start] = useTransition();
@@ -28,7 +28,7 @@ export function AccountSettings({ deletes }: { deletes: string }) {
   return (
     <>
       <Panel title="Password">
-        <form method="post" noValidate className="max-w-sm space-y-5" onSubmit={form.handleSubmit((v) => start(async () => {
+        {!hasPassword ? <p className="max-w-prose text-muted-foreground"><T>You sign in with Google. To use a password as well, choose Forgot password on the sign-in page.</T></p> : <form method="post" noValidate className="max-w-sm space-y-5" onSubmit={form.handleSubmit((v) => start(async () => {
           const r = await changePassword(v);
           setError(r.error);
           if (!r.error) { form.reset(); toast.success(tr("Password changed. Other devices were signed out.")); }
@@ -38,7 +38,7 @@ export function AccountSettings({ deletes }: { deletes: string }) {
           <Field id="password" label="New password" hint="At least 10 characters." error={e.password?.message}>{(p) => <Input {...p} type="password" autoComplete="new-password" {...form.register("password")} />}</Field>
           <Field id="confirm" label="Repeat new password" error={e.confirm?.message}>{(p) => <Input {...p} type="password" autoComplete="new-password" {...form.register("confirm")} />}</Field>
           <PendingButton type="submit" pending={pending}><T>Change password</T></PendingButton>
-        </form>
+        </form>}
       </Panel>
       <Panel title="Devices"><p className="mb-4 text-muted-foreground"><T>Sign out here and everywhere else you are signed in.</T></p><Button variant="outline" onClick={() => void signOut("global")}><T>Sign out of all devices</T></Button></Panel>
       <Panel title="Delete account">

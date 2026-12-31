@@ -14,6 +14,8 @@ export interface Actor {
   roles: Role[];
   onboarded: boolean;
   isDemo: boolean;
+  /** False for people who only ever signed in with Google. */
+  hasPassword: boolean;
   /** User-scoped database client. */
   db: UserClient;
 }
@@ -42,6 +44,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
     roles: roles.map((r) => r.role),
     onboarded: profile.onboarded_at !== null,
     isDemo: profile.is_demo,
+    hasPassword: ((data.user.app_metadata.providers as string[] | undefined) ?? ["email"]).includes("email"),
     db,
   };
 });

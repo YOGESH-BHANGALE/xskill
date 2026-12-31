@@ -10,6 +10,7 @@ import { rpc, serviceClient, userClient } from "@/lib/supabase/server";
 import { changePasswordSchema, forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/schemas";
 import { readSetting } from "@/services/ai/settings";
 import { DEMO_ACCOUNTS } from "@/services/demo-accounts";
+import { googleReady } from "./providers";
 import { getActor, homeFor, requireActor } from "./session";
 import { safeNext } from "./safe-next";
 
@@ -52,6 +53,22 @@ export async function login(input: unknown, next?: string): Promise<FormResult> 
     // One message for every cause, so this form does not reveal who has an account.
     if (error) return { error: "That email and password do not match an account, or the email is not confirmed yet." };
     redirect(await landing(next));
+  });
+}
+
+/** Google confirms who the person is and returns them to /auth/callback. */
+export async function googleLogin(next?: string): Promise<FormResult> {
+  return guard(async () => {
+    if (!(await googleReady())) return { error: "Google sign-in is not available at the moment." };
+    await rateLimit("login-ip", clientKey(await headers()), 30, 600);
+    const back = new URL("/auth/callback", env().NEXT_PUBLIC_SITE_URL);
+    back.searchParams.set("via", "google");
+    back.searchParams.set("next", safeNext(next));
+    const { data, error } = await (await userClient()).auth.signInWithOAuth({
+      provider: "google", options: { redirectTo: back.href, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
+    });
+    if (error || !data.url) return { error: "Google sign-in is not available at the moment." };
+    redirect(data.url);
   });
 }
 
@@ -134,6 +151,9 @@ export async function setLocale(locale: string) {
 export async function chooseRole(role: string): Promise<FormResult> {
   return guard(async () => {
     const actor = await requireActor();
+    // People who arrive through Google have an account but have not registered here yet.
+    if (!(await readSetting("platform", { registrationOpen: true })).registrationOpen) return { error: "Registration is closed at the moment." };
+    if ((await cookies()).get("locale")?.value === "mr") await serviceClient().from("profiles").update({ locale: "mr" }).eq("id", actor.id);
     await rpc("choose_role", { p_actor: actor.id, p_role: role === "recruiter" ? "recruiter" : "candidate" });
     return {};
   });

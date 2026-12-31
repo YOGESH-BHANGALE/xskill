@@ -7,8 +7,9 @@ import { useForm, type FieldValues, type Path, type UseFormReturn } from "react-
 import type { z } from "zod";
 import { Field } from "@/components/forms/field";
 import { PendingButton } from "@/components/shared/pending-button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { demoLogin, forgotPassword, login, register as registerAccount, resetPassword, type FormResult } from "@/lib/auth/actions";
+import { demoLogin, forgotPassword, googleLogin, login, register as registerAccount, resetPassword, type FormResult } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/schemas";
 import type { DemoKey } from "@/services/demo-accounts";
@@ -32,6 +33,26 @@ export function FormMessage({ result }: { result: FormResult }) {
   return null;
 }
 const link = "font-medium text-primary underline-offset-4 hover:underline";
+
+export function GoogleLogin({ next }: { next?: string }) {
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<FormResult>({});
+  return (
+    <div className="mb-6 space-y-5">
+      <FormMessage result={result} />
+      <Button type="button" variant="outline" size="lg" className="w-full" disabled={pending} onClick={() => start(async () => setResult((await googleLogin(next)) ?? {}))}>
+        <svg viewBox="0 0 48 48" className="size-4" aria-hidden>
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9A24 24 0 0 0 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
+          <path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9a11 11 0 0 1-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z" />
+          <path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-7.9-6.2a24 24 0 0 0 0 21.6l7.9-6.2z" />
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2A24 24 0 0 0 24 48z" />
+        </svg>
+        <T>Continue with Google</T>
+      </Button>
+      <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"><T>or use your email</T></p>
+    </div>
+  );
+}
 
 export function LoginForm({ next, linkError }: { next?: string; linkError: boolean }) {
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });

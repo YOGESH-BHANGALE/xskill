@@ -10,6 +10,7 @@ export default function PrivacyPage() {
       { title: "What is stored", body: (
         <ul>
           <li>Your account: email address, a protected form of your password, and your language.</li>
+          <li>If you sign in with Google: the name and email address on your Google account. Google also sends an account number and the address of your profile picture. These stay with the sign-in service, and Xskill does not use them.</li>
           <li>Identity details you enter: full name, and if you choose, phone, location and college. They are kept apart from everything else.</li>
           <li>Work sessions: title and times. After you give consent, also the event types you agreed to, such as a test result or the number of lines changed.</li>
           <li>Claims, cards, consent answers, reviews, and permissions you give to employers.</li>

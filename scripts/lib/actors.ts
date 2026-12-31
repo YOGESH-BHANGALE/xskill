@@ -13,7 +13,7 @@ export async function signInActor(email: string, password: string): Promise<Acto
   if (e2) throw new Error(e2.message);
   const { data: r } = await db.from("user_roles").select("role");
   return {
-    id: data.user.id, email, handle: p.handle, headline: p.headline, locale: p.locale, onboarded: !!p.onboarded_at, isDemo: p.is_demo,
+    id: data.user.id, email, handle: p.handle, headline: p.headline, locale: p.locale, onboarded: !!p.onboarded_at, isDemo: p.is_demo, hasPassword: true,
     roles: (r ?? []).map((x) => x.role as Role), db: db as unknown as Actor["db"],
   };
 }

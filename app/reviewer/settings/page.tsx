@@ -12,7 +12,7 @@ export default async function ReviewerSettingsPage() {
       <PageHeader title="Settings" />
       <div className="max-w-2xl space-y-6">
         <Panel title="Account"><Definition items={[{ label: "Email", value: actor.email }, { label: "Reference", value: <span className="font-mono">{actor.handle}</span> }]} /></Panel>
-        <AccountSettings deletes="Your login is erased. Decisions you made stay in the review history without your name." />
+        <AccountSettings hasPassword={actor.hasPassword} deletes="Your login is erased. Decisions you made stay in the review history without your name." />
       </div>
     </>
   );
