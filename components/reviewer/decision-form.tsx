@@ -24,7 +24,7 @@ export function DecisionForm({ caseId, claim, appeal }: { caseId: string; claim:
   const e = form.formState.errors;
   const decision = useWatch({ control: form.control, name: "decision" });
   return (
-    <form method="post" noValidate className="space-y-5" onSubmit={form.handleSubmit((v) => run(`/api/reviews/${caseId}/decision`, { body: v.decision === "correct" ? v : { ...v, correctedText: "", correctedTextMr: "" } }, { success: "Decision recorded" }))}>
+    <form method="post" noValidate className="space-y-5" onSubmit={form.handleSubmit((v) => v.decision === "correct" && v.correctedText?.trim() === claim.trim() ? form.setError("correctedText", { message: "Change the wording, or choose to support the claim as it is." }, { shouldFocus: true }) : run(`/api/reviews/${caseId}/decision`, { body: v.decision === "correct" ? v : { ...v, correctedText: "", correctedTextMr: "" } }, { success: "Decision recorded" }))}>
       <fieldset>
         <legend className="sr-only"><T>Decision</T></legend>
         <div className="space-y-2">

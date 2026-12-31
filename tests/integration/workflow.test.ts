@@ -5,7 +5,8 @@ import { claimsForSession, eventsForSession, pausedOn, submitContext } from "@/s
 import * as reviews from "@/services/reviews/service";
 import { deleteSession, fetchMissingItem, getSession } from "@/services/sessions/service";
 import { rpc } from "@/lib/supabase/server";
-import { person, processed, registerKey } from "../helpers/world";
+import { EVENT_TYPES } from "@/types/domain";
+import { asDatabaseOwner, person, processed, registerKey } from "../helpers/world";
 
 beforeAll(registerKey);
 
@@ -105,10 +106,65 @@ describe("a second run", () => {
     const [c] = await reviews.listCandidateCases(a);
     await reviews.claimCase(r, c!.id);
     await reviews.recordDecision(r, c!.id, { decision: "reject", reason: "Looked at every listed event.", correctedText: "", correctedTextMr: "" });
-    const { processSession } = await import("@/services/sessions/service");
-    await processSession(a, sessionId, "internship", ["code_edit"]);
+    // A new run cannot replace the rejection, not even after deleting and adding the work again.
+    const { importSessions, listSessions, processSession } = await import("@/services/sessions/service");
+    const again = (id: string) => processSession(a, id, "internship", ["code_edit"]);
+    await expect(again(sessionId)).rejects.toMatchObject({ status: 409 });
+    const other = await person("candidate");
+    await processed(other, "demo-suspicious"); // someone else's session is not affected
     const { data } = await serviceClient().from("claim_evidence_links").select("event_id").eq("claim_id", claims[0]!.id);
     expect(data).toHaveLength(claims[0]!.claim_evidence_links.length);
+    await deleteSession(a, sessionId);
+    await importSessions(a, "synthetic");
+    await expect(again((await listSessions(a)).find((s) => s.external_ref === "demo-suspicious")!.id)).rejects.toMatchObject({ status: 409 });
+  });
+  it("is possible again once an appeal overturns the rejection, but not while a reviewer has the case", async () => {
+    const [a, r, second] = [await person("candidate"), await person("reviewer"), await person("reviewer")];
+    const { sessionId } = await processed(a, "demo-suspicious");
+    const [c] = await reviews.listCandidateCases(a);
+    const { processSession } = await import("@/services/sessions/service");
+    const again = () => processSession(a, sessionId, "internship", [...EVENT_TYPES]);
+    const decide = (who: typeof r, decision: "reject" | "support") => reviews.recordDecision(who, c!.id, { decision, reason: "Looked at every listed event.", correctedText: "", correctedTextMr: "" });
+    await reviews.claimCase(r, c!.id);
+    await expect(again()).rejects.toMatchObject({ status: 409 });
+    await decide(r, "reject");
+    await rpc("submit_appeal", { p_actor: a.id, p_case: c!.id, p_reason: "Please look at the order of events again." });
+    await reviews.claimCase(second, c!.id);
+    await decide(second, "support");
+    await again();
+    expect((await getSession(a, sessionId)).status).toBe("processed");
+  });
+  it("can be started again when a run was cut off", async () => {
+    const a = await person("candidate");
+    const { sessionId } = await processed(a, "demo-genuine");
+    const consent = (granted: boolean) => rpc("record_consent", { p_actor: a.id, p_session: sessionId, p_granted: granted, p_purpose: granted ? "internship" : null, p_types: granted ? ["test_run"] : [], p_notice: "t" });
+    await consent(true);
+    await expect(consent(true)).rejects.toMatchObject({ status: 409 });
+    await asDatabaseOwner(async (db) => {
+      await db.query("alter table public.candidate_sessions disable trigger touch");
+      await db.query("update public.candidate_sessions set updated_at = now() - interval '2 minutes' where id = $1", [sessionId]);
+      await db.query("alter table public.candidate_sessions enable trigger touch");
+    });
+    await consent(false);
+    expect((await getSession(a, sessionId)).status).toBe("processed");
+  });
+});
+
+describe("people who leave", () => {
+  it("frees the cases of a reviewer who loses the role or is suspended", async () => {
+    const admin = await person("admin");
+    for (const leave of [
+      (id: string) => rpc("admin_set_role", { p_actor: admin.id, p_user: id, p_role: "reviewer", p_grant: false }),
+      (id: string) => rpc("admin_set_user_status", { p_actor: admin.id, p_user: id, p_status: "suspended" }),
+    ]) {
+      const [a, r, next] = [await person("candidate"), await person("reviewer"), await person("reviewer")];
+      await processed(a, "demo-suspicious");
+      const [c] = await reviews.listCandidateCases(a);
+      await reviews.claimCase(r, c!.id);
+      await expect(reviews.claimCase(next, c!.id)).rejects.toMatchObject({ status: 409 });
+      await leave(r.id);
+      await reviews.claimCase(next, c!.id);
+    }
   });
 });
 

@@ -25,7 +25,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
           <TableBody>
             {list.map((a) => (
               <TableRow key={a.id}>
-                <TableCell><T>{formatDateTime(a.created_at)}</T></TableCell><TableCell className="font-mono text-xs text-ink">{a.action}</TableCell><TableCell className="font-mono text-xs">{a.actor_id ? a.actor_id.slice(0, 8) : "system"}</TableCell>
+                <TableCell className="whitespace-nowrap"><T>{formatDateTime(a.created_at)}</T></TableCell><TableCell className="font-mono text-xs text-ink">{a.action}</TableCell><TableCell className="font-mono text-xs">{a.actor_id ? a.actor_id.slice(0, 8) : "system"}</TableCell>
                 <TableCell className="text-xs"><T>{a.entity_type.replaceAll("_", " ")}</T> <span className="font-mono">{a.entity_id?.slice(0, 20)}</span></TableCell>
                 <TableCell className="max-w-md min-w-56 font-mono text-xs break-all whitespace-normal text-muted-foreground">{Object.keys(a.metadata).length ? JSON.stringify(a.metadata) : ""}</TableCell>
               </TableRow>

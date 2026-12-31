@@ -31,8 +31,11 @@ export interface SessionRow {
   is_demo: boolean;
 }
 
-export const listSessions = (actor: Actor) =>
-  rows<SessionRow[]>(actor.db.from("candidate_sessions").select("*").eq("candidate_id", actor.id).order("started_at", { ascending: false }).limit(100));
+/** Own work, newest first. Demo work follows, oldest first, because the first demo is the simplest one. */
+export async function listSessions(actor: Actor) {
+  const all = await rows<SessionRow[]>(actor.db.from("candidate_sessions").select("*").eq("candidate_id", actor.id).order("started_at", { ascending: false }).limit(100));
+  return [...all.filter((s) => !s.is_demo), ...all.filter((s) => s.is_demo).reverse()];
+}
 
 export async function getSession(actor: Actor, id: string): Promise<SessionRow> {
   const row = await rows<SessionRow | null>(actor.db.from("candidate_sessions").select("*").eq("id", id).eq("candidate_id", actor.id).maybeSingle());

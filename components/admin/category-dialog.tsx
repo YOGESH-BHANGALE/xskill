@@ -28,7 +28,7 @@ export function CategoryDialog({ initial }: { initial?: Omit<Values, "action"> }
           <DialogHeader><DialogTitle><T>{initial ? "Edit category" : "Add category"}</T></DialogTitle><DialogDescription><T>Categories group skills in employer search.</T></DialogDescription></DialogHeader>
           <Field id="cat-name" label="Name" error={e.name?.message}>{(p) => <Input {...p} {...form.register("name")} />}</Field>
           <Field id="cat-mr" label="Name in Marathi" error={e.nameMr?.message}>{(p) => <Input {...p} lang="mr" {...form.register("nameMr")} />}</Field>
-          <Field id="cat-slug" label="Short code" error={e.slug?.message}>{(p) => <Input {...p} className="font-mono" {...form.register("slug")} />}</Field>
+          <Field id="cat-slug" label="Short code" hint={initial ? "The code cannot be changed later." : undefined} error={e.slug?.message}>{(p) => <Input {...p} readOnly={!!initial} className="font-mono read-only:opacity-60" {...form.register("slug")} />}</Field>
           <Field id="cat-desc" label="Description" optional error={e.description?.message}>{(p) => <Textarea {...p} {...form.register("description")} />}</Field>
           <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-[var(--primary)]" {...form.register("active")} /><T>Active</T></label>
           <DialogFooter><PendingButton type="submit" pending={pending}><T>Save category</T></PendingButton></DialogFooter>

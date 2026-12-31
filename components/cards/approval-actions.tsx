@@ -22,7 +22,7 @@ export function ApprovalActions({ cardId, version, status, canApprove }: { cardI
       {status === "draft"
         ? <PendingButton size="lg" pending={pending} disabled={!canApprove} onClick={approveAndSign}><FileSignature aria-hidden />{t("cards.approve")}</PendingButton>
         : <PendingButton size="lg" pending={pending} onClick={sign}><FileSignature aria-hidden />{t("cards.sign")}</PendingButton>}
-      {status === "draft" && <PendingButton size="lg" variant="outline" pending={pending} onClick={() => run(`/api/cards/${cardId}/approve`, { body: { version, approve: false } }, { success: "Draft rejected" })}>{t("cards.reject")}</PendingButton>}
+      {status === "draft" && <PendingButton size="lg" variant="outline" pending={pending} onClick={() => run(`/api/cards/${cardId}/approve`, { body: { version, approve: false } }, { success: "Draft rejected", ...(version === 1 ? { refresh: false, onSuccess: () => router.push("/dashboard/cards") } : {}) })}>{t("cards.reject")}</PendingButton>}
     </div>
   );
 }

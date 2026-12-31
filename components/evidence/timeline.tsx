@@ -40,7 +40,7 @@ export function EvidenceTimeline({ events, links, t }: { events: EventRow[]; lin
             <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border bg-background", claims.length ? "border-primary text-primary" : "border-border text-muted-foreground", flagged && "border-cyan text-cyan")}><Icon className="size-4" aria-hidden /></span>
             <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto]">
               <div className="min-w-0">
-                <p className="font-medium text-ink">{t(`event.${e.event_type}`)}</p>
+                <p className="font-medium text-ink"><T>{t(`event.${e.event_type}`)}</T></p>
                 <p className="text-sm text-muted-foreground"><T>{describeEvent(e.event_type, e.data)}</T></p>
                 {claims.length > 0 && <p className="mt-0.5 text-sm"><T>Linked to </T><T>{claims.map((c) => c.title).join(", ")}</T></p>}
               </div>

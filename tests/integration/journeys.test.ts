@@ -214,6 +214,27 @@ describe("employer access", () => {
     await access.respondToRequest(a, req, { approve: true, fields: ["full_name"], expiresInDays: 7 });
     expect(Object.keys((await access.getAuthorisedIdentity(e.actor.id, cardId))!)).toEqual(["full_name"]);
   });
+  it("a listed card opens for confirmed employers only, and a revoked link stays closed", async () => {
+    const a = await person("candidate");
+    const { cardId } = await signedCard(a, true);
+    const look = async (viewerId: string | null) => (await verifyCard({ cardId, token: null, viewerId }))?.result ?? null;
+    expect(await look((await employer()).actor.id)).toBe("valid");
+    expect(await look((await employer("pending")).actor.id)).toBeNull();
+    expect(await look(null)).toBeNull();
+    await cards.revokeCard(a, cardId, "No longer needed");
+    await expect(rpc("create_share_link", { p_actor: a.id, p_card: cardId, p_link: crypto.randomUUID(), p_hash: "h".repeat(64), p_label: "Late", p_expires: null })).rejects.toMatchObject({ status: 409 });
+  });
+  it("the candidate still sees who opened an identity after the employer leaves", async () => {
+    const a = await person("candidate");
+    const { cardId } = await signedCard(a);
+    const e = await employer();
+    await access.grantAccess(a, { cardId, orgId: e.orgId, fields: ["email"], expiresInDays: 1 });
+    await access.getAuthorisedIdentity(e.actor.id, cardId);
+    await rpc("erase_account", { p_actor: e.actor.id });
+    const [view] = await access.listIdentityViews(a);
+    expect(view!.employer_organisations).toBeNull();
+    expect(view!.org_name).toMatch(/^Org /);
+  });
   it("unverified organisations cannot search or request", async () => {
     const e = await employer("pending");
     await expect(access.searchCards(e.actor, { q: "", page: 1 })).rejects.toMatchObject({ status: 403 });

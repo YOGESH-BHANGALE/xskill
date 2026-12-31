@@ -23,7 +23,7 @@ export default async function SharingPage({ searchParams }: PageProps<"/dashboar
   const signed = cards.filter((c) => c.status === "signed");
   const employers = await listEmployers(actor, actor.isDemo || signed.some((c) => c.is_demo));
   const [live, past] = [grants.filter((g) => isLive(g)), grants.filter((g) => !isLive(g))];
-  const waiting = requests.filter((r) => r.status === "pending");
+  const waiting = requests.filter((r) => r.status === "pending" && r.skill_cards?.status === "signed");
   const answered = requests.filter((r) => r.status !== "pending");
   return (
     <>

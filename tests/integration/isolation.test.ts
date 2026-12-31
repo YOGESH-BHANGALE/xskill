@@ -3,9 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Actor } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { rpc, serviceClient } from "@/lib/supabase/server";
-import { runAdminAction } from "@/services/admin/service";
+import { listAudit, runAdminAction } from "@/services/admin/service";
 import * as cards from "@/services/cards/service";
-import { grantAccess, listIncomingRequests } from "@/services/permissions/service";
+import { getOrganisation, grantAccess, listIncomingRequests, openableCards } from "@/services/permissions/service";
 import { deleteSession, getSession } from "@/services/sessions/service";
 import { employer, person, registerKey, signedCard } from "../helpers/world";
 
@@ -25,7 +25,7 @@ beforeAll(async () => {
 const TABLES = [
   "profiles", "candidate_identities", "user_roles", "employer_members", "candidate_sessions", "session_consents", "session_events", "workflow_runs", "skill_claims",
   "claim_evidence_links", "authenticity_flags", "claim_contexts", "skill_cards", "skill_card_versions", "card_share_links", "access_requests", "employer_access_grants",
-  "identity_access_events", "review_cases", "reviewer_decisions", "appeals", "notifications", "audit_logs", "verification_events", "system_settings", "connected_accounts",
+  "identity_access_events", "review_cases", "reviewer_decisions", "appeals", "notifications", "audit_logs", "verification_events", "system_settings", "connected_accounts", "rejected_work",
 ];
 
 describe("row level security", () => {
@@ -113,6 +113,30 @@ describe("administration", () => {
     await runAdminAction(admin, { action: "set_user_status", userId: r.id, status: "suspended" });
     expect((await r.db.from("review_cases").select("id")).data).toEqual([]);
     await expect(runAdminAction(admin, { action: "set_user_status", userId: admin.id, status: "suspended" })).rejects.toMatchObject({ status: 409 });
+  });
+  it("a suspended organisation can see that it is suspended, and nothing else", async () => {
+    const [admin, e] = await Promise.all([person("admin"), employer()]);
+    await cards.setListing(owner, card.cardId, true);
+    expect((await openableCards(e.actor, [card.cardId])).get(card.cardId)?.title).toBeTruthy();
+    await runAdminAction(admin, { action: "set_org_status", orgId: e.orgId, status: "suspended" });
+    expect(await getOrganisation(e.actor)).toMatchObject({ id: e.orgId, status: "suspended" });
+    expect((await openableCards(e.actor, [card.cardId])).size).toBe(0);
+    expect((await e.actor.db.from("employer_access_grants").select("id")).data).toEqual([]);
+    await expect(rpc("save_organisation", { p_actor: e.actor.id, p_name: "New name", p_website: "", p_industry: "", p_description: "" })).rejects.toMatchObject({ status: 403 });
+    await cards.setListing(owner, card.cardId, false);
+  });
+  it("a recruiter can open a card in the workspace only when it is listed or shared", async () => {
+    const e = await employer();
+    expect((await openableCards(e.actor, [card.cardId])).size).toBe(0);
+    await grantAccess(owner, { cardId: card.cardId, orgId: e.orgId, fields: [], expiresInDays: null });
+    expect((await openableCards(e.actor, [card.cardId])).size).toBe(1);
+    expect((await openableCards(stranger, [card.cardId])).size).toBe(0);
+  });
+  it("the audit log answers an unusable search or a far page with nothing", async () => {
+    const admin = await person("admin");
+    expect(await listAudit(admin, "12345", 1)).toEqual({ list: [], total: 0 });
+    expect(await listAudit(admin, "", 500)).toEqual({ list: [], total: 0 });
+    expect((await listAudit(admin, "card signed", 1)).list[0]?.action).toBe("card.signed");
   });
   it("cannot enable a source that has no connection", async () => {
     await expect(runAdminAction(await person("admin"), { action: "set_source", sourceId: "rings", enabled: true })).rejects.toMatchObject({ status: 409 });

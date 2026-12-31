@@ -18,7 +18,7 @@ export default async function SkillSearchPage() {
   const [catalogue, counts] = await Promise.all([listSkillCatalogue(actor.db), listedSkillCounts(actor)]);
   const by = new Map(counts.map((c) => [c.slug, c]));
   const groups = new Map<string, SkillInfo[]>();
-  for (const s of catalogue) groups.set(s.skill_categories.name, [...(groups.get(s.skill_categories.name) ?? []), s]);
+  for (const s of catalogue) if (s.skill_categories.is_active) groups.set(s.skill_categories.name, [...(groups.get(s.skill_categories.name) ?? []), s]);
   const row = "flex items-center justify-between gap-6 px-5 py-4";
   return (
     <>

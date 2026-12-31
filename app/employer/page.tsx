@@ -7,21 +7,22 @@ import { VerifyLookup } from "@/components/forms/verify-lookup";
 import { PageHeader, Panel, StatStrip } from "@/components/shared/page";
 import { requirePageActor } from "@/lib/auth/session";
 import { T } from "@/lib/i18n/text";
-import { skillNames } from "@/lib/skill-names";
 import { verificationStats } from "@/services/admin/service";
 import { listedSkillCounts, requirePageOrg } from "@/services/employer";
+import { listSkillCatalogue } from "@/services/evidence/queries";
 import { listOutgoingRequests, listSharedCards } from "@/services/permissions/service";
 
 export default async function EmployerPage() {
   const actor = await requirePageActor("recruiter");
-  const org = await requirePageOrg(actor);
+  const org = await requirePageOrg(actor, true);
   if (org.status === "suspended") return <><PageHeader title={org.name} /><OrgNotice status="suspended" /></>;
-  const [stats, shared, requests, counts, names] = await Promise.all([
+  const [stats, shared, requests, counts, catalogue] = await Promise.all([
     verificationStats(org.id), listSharedCards(actor), listOutgoingRequests(actor),
-    org.status === "verified" ? listedSkillCounts(actor) : [], skillNames(actor.db),
+    org.status === "verified" ? listedSkillCounts(actor) : [], listSkillCatalogue(actor.db),
   ]);
   const live = shared.filter((s) => !s.ended_at);
-  const skills = counts.filter((c) => c.cards > 0).sort((a, b) => b.cards - a.cards).slice(0, 4);
+  const names = new Map(catalogue.filter((s) => s.skill_categories.is_active).map((s) => [s.slug, s.name]));
+  const skills = counts.filter((c) => c.cards > 0 && names.has(c.slug)).sort((a, b) => b.cards - a.cards).slice(0, 4);
   return (
     <>
       <PageHeader title={org.name} lead="Find people by skill, or check a card someone sent you." />
@@ -45,7 +46,7 @@ export default async function EmployerPage() {
         <StatStrip items={[
           { label: "Cards shared with you", value: live.length, href: "/employer/shared" },
           { label: "With identity details", value: live.filter((s) => s.identity_fields.length).length, href: "/employer/shared" },
-          { label: "Requests waiting", value: requests.filter((r) => r.status === "pending").length, href: "/employer/requests" },
+          { label: "Requests waiting", value: requests.filter((r) => r.status === "pending" && r.title).length, href: "/employer/requests" },
           { label: "Checks made", value: stats.total, href: "/employer/history" },
           { label: "Average check", value: stats.total ? `${stats.averageMs} ms` : "None yet" },
         ]} />

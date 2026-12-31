@@ -13,6 +13,7 @@ import { translator } from "@/lib/i18n/dictionaries";
 import { isUuid, orNotFound } from "@/lib/ids";
 import { getClaim } from "@/services/evidence/queries";
 import { getCase } from "@/services/reviews/service";
+import { MissingItem } from "@/components/evidence/human-text";
 import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Review" };
@@ -36,7 +37,7 @@ export default async function CandidateCasePage({ params }: PageProps<"/dashboar
           <Panel title="History"><CaseHistory item={item} contexts={claim.claim_contexts} /></Panel>
         </div>
         <aside className="space-y-6">
-          {(item.status === "awaiting_context" || (item.status === "open" && claim.context_status === "none")) && <Panel title="Your side">{claim.missing_item && <p className="mb-4 text-sm"><T>{claim.missing_item}</T></p>}<ContextForm claimId={claim.id} canDecline={item.status === "awaiting_context"} /></Panel>}
+          {(item.status === "awaiting_context" || (item.status === "open" && claim.context_status === "none")) && <Panel title="Your side">{claim.missing_item && <p className="mb-4 text-sm"><MissingItem text={claim.missing_item} item={item} /></p>}<ContextForm claimId={claim.id} canDecline={item.status === "awaiting_context"} /></Panel>}
           {canAppeal && <Panel title="Do you disagree?"><p className="mb-4 text-sm text-muted-foreground"><T>You can appeal once. A reviewer who has not seen this case before will decide.</T></p><NoteDialog trigger={<Button variant="outline" className="w-full"><T>Appeal this decision</T></Button>} title="Appeal this decision" description="Explain what the reviewer missed or misread. The first decision stays in the history." label="Your reason" field="reason" path="/api/appeals" extra={{ caseId: id }} confirm="Send appeal" success="Appeal sent" min={20} max={2000} /></Panel>}
           {!canAppeal && item.status !== "awaiting_context" && claim.context_status !== "none" && <Panel title="What happens now"><p className="text-sm text-muted-foreground"><T>{item.status === "open" ? "A reviewer will read your context. You will get a notification." : item.status === "appealed" ? "A second reviewer is looking at your appeal." : "This case is finished. The full history stays available to you."}</T></p></Panel>}
         </aside>

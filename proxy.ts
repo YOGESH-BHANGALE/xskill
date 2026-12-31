@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { fetchWithTimeout, isOutage } from "@/lib/supabase/reach";
 import { NextResponse, type NextRequest } from "next/server";
 
 const APP = /^\/(dashboard|employer|reviewer|admin|onboarding|verify|login|register|forgot-password|reset-password)(\/|$)/;
@@ -46,6 +47,7 @@ export async function proxy(request: NextRequest) {
   let signedIn = false;
   if (hasSession && (APP.test(pathname) || pathname.startsWith("/api"))) {
     const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      global: { fetch: fetchWithTimeout },
       cookieOptions: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false },
       cookies: {
         getAll: () => request.cookies.getAll(),
@@ -56,7 +58,8 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    signedIn = !!(await supabase.auth.getUser()).data.user;
+    const { data, error } = await supabase.auth.getUser();
+    signedIn = !!data.user || isOutage(error); // the page checks again and shows the error
   }
   if (PRIVATE.test(pathname) && !signedIn) {
     const url = new URL("/login", request.url);

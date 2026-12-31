@@ -32,6 +32,7 @@ The definitions are in `supabase/migrations`. This page explains how they fit to
 | `session_consents` | Every consent and refusal, with purpose and notice version | Owner |
 | `session_events` | Cleaned events: type, time, counts, result. No code, messages or arguments | Owner. Assigned reviewer and permitted employers for linked events |
 | `workflow_runs` | Steps and provider of each run, with the investigator's finding and question | Owner |
+| `rejected_work` | A coded marker for work that a reviewer rejected, so that deleting and adding it again does not undo the decision | Nobody; server only |
 | `workflow_threads` | One saved LangGraph checkpoint per session: what it waits for, the item the source could be asked for, the state and a revision number | Owner, except the state and revision, which only the server reads |
 
 A refused consent writes a consent row and no events.

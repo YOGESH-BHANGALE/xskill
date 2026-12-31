@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { env } from "@/lib/env";
+import { fetchWithTimeout } from "@/lib/supabase/reach";
 import { fromDbError } from "@/lib/errors";
 
 /**
@@ -20,6 +21,7 @@ export const cookieOptions: CookieOptions = {
 export async function userClient() {
   const store = await cookies();
   return createServerClient(env().NEXT_PUBLIC_SUPABASE_URL, env().NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    global: { fetch: fetchWithTimeout },
     cookieOptions,
     cookies: {
       getAll: () => store.getAll(),
@@ -38,6 +40,7 @@ export type UserClient = Awaited<ReturnType<typeof userClient>>;
 let admin: ReturnType<typeof createServiceClient> | undefined;
 function createServiceClient() {
   return createClient(env().NEXT_PUBLIC_SUPABASE_URL, env().SUPABASE_SERVICE_ROLE_KEY, {
+    global: { fetch: fetchWithTimeout },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

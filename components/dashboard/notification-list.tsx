@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NotificationLink } from "@/components/dashboard/notification-link";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { NotificationRow } from "@/services/notifications";
@@ -17,7 +17,7 @@ export function NotificationList({ items, compact, empty }: { items: Notificatio
           </>
         );
         const cls = cn("flex flex-wrap gap-x-3 gap-y-1 px-5 sm:flex-nowrap", compact ? "py-3" : "py-4");
-        return <li key={n.id}>{n.link ? <Link href={n.link} className={cn(cls, "transition-colors hover:bg-surface")}><T>{body}</T></Link> : <div className={cls}><T>{body}</T></div>}</li>;
+        return <li key={n.id}>{n.link ? <NotificationLink id={n.id} unread={!n.read_at} href={n.link} className={cn(cls, "transition-colors hover:bg-surface")}>{body}</NotificationLink> : <div className={cls}><T>{body}</T></div>}</li>;
       })}
     </ul>
   );

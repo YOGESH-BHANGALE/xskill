@@ -16,6 +16,7 @@ import { isUuid, orNotFound } from "@/lib/ids";
 import { buildContent } from "@/services/cards/content";
 import { getClaim } from "@/services/evidence/queries";
 import { getCase } from "@/services/reviews/service";
+import { CaseReason, MissingItem } from "@/components/evidence/human-text";
 import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Review case" };
@@ -30,10 +31,11 @@ export default async function CasePage({ params }: PageProps<"/reviewer/cases/[i
   const back = { href: item.status === "appealed" ? "/reviewer/appeals" : "/reviewer", label: item.status === "appealed" ? "Appeal queue" : "Pending cases" };
 
   if (item.assigned_to !== actor.id) {
+    const decidedBefore = item.status === "appealed" && item.reviewer_decisions.some((d) => d.reviewer_id === actor.id);
     return (
       <>
-        <PageHeader back={back} title={CASE_KIND[item.kind]} lead={item.reason} actions={item.is_demo && <DemoTag />} />
-        <Panel className="max-w-xl"><Lock className="size-6 text-muted-foreground" aria-hidden /><p className="my-4"><T>Evidence and history open once the case is assigned to you. That keeps session data limited to the one person deciding.</T></p><ActionButton path={`/api/reviews/${id}/claim`} success="Case assigned to you"><T>Take this case</T></ActionButton></Panel>
+        <PageHeader back={back} title={CASE_KIND[item.kind]} lead={<CaseReason item={item} />} actions={item.is_demo && <DemoTag />} />
+        <Panel className="max-w-xl"><Lock className="size-6 text-muted-foreground" aria-hidden /><p className="my-4"><T>Evidence and history open once the case is assigned to you. That keeps session data limited to the one person deciding.</T></p>{decidedBefore ? <p className="font-medium text-ink"><T>You decided this case before, so another reviewer must take the appeal.</T></p> : <ActionButton path={`/api/reviews/${id}/claim`} success="Case assigned to you" onConflict={back.href}><T>Take this case</T></ActionButton>}</Panel>
       </>
     );
   }
@@ -42,14 +44,14 @@ export default async function CasePage({ params }: PageProps<"/reviewer/cases/[i
   const open = item.status === "open" || item.status === "appealed";
   return (
     <>
-      <PageHeader back={back} title={claim.title} lead={`${CASE_KIND[item.kind]}. ${CASE_STATUS[item.status]}.`} actions={<>{item.is_demo && <DemoTag />}<OutcomeStatus outcome={claim.outcome} t={t} /></>} />
+      <PageHeader back={back} title={claim.title} lead={`${CASE_KIND[item.kind]}. ${open ? "Assigned to you" : CASE_STATUS[item.status]}.`} actions={<>{item.is_demo && <DemoTag />}<OutcomeStatus outcome={claim.outcome} t={t} /></>} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-6">
           <Panel title="Claim">
             <p lang="en" className="max-w-prose">{claim.claim_text}</p>
             {claim.claim_text !== claim.drafted_text && <p className="mt-2 text-sm text-muted-foreground"><T>First draft: </T><s lang="en">{claim.drafted_text}</s></p>}
             <div className="mt-6"><EvidenceTrack evidence={buildContent(claim).evidence} /></div>
-            {claim.missing_item && <p className="mt-5 rounded-md bg-gold-soft px-4 py-3 text-sm"><span className="font-medium text-gold"><T>Missing: </T></span><T>{claim.missing_item}</T></p>}
+            {claim.missing_item && <p className="mt-5 rounded-md bg-gold-soft px-4 py-3 text-sm"><span className="font-medium text-gold"><T>Missing: </T></span><MissingItem text={claim.missing_item} item={item} /></p>}
           </Panel>
           {claim.authenticity_flags.length > 0 && <Panel title="Why it was flagged"><FlagList flags={claim.authenticity_flags} /></Panel>}
           <Panel title="Automated checks"><Completeness checks={claim.checks} /></Panel>

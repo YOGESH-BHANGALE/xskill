@@ -106,9 +106,9 @@ export interface SkillInfo {
   name: string;
   name_mr: string;
   description: string;
-  skill_categories: { slug: string; name: string; name_mr: string };
+  skill_categories: { slug: string; name: string; name_mr: string; is_active: boolean };
 }
-export const listSkillCatalogue = (db: Actor["db"]) => rows<SkillInfo[]>(db.from("skills").select("slug, name, name_mr, description, skill_categories(slug, name, name_mr)").order("name"));
+export const listSkillCatalogue = (db: Actor["db"]) => rows<SkillInfo[]>(db.from("skills").select("slug, name, name_mr, description, skill_categories(slug, name, name_mr, is_active)").order("name"));
 
 export interface CandidateSkill extends SkillInfo {
   evidenceCount: number;

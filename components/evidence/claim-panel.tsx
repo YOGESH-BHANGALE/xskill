@@ -12,9 +12,12 @@ import { Button } from "@/components/ui/button";
 import type { Translate } from "@/lib/i18n/dictionaries";
 import { buildContent } from "@/services/cards/content";
 import type { ClaimDetail } from "@/services/evidence/queries";
+import { MissingItem } from "@/components/evidence/human-text";
+import type { CaseDetail } from "@/services/reviews/service";
 import { T } from "@/lib/i18n/text";
 
-export function ClaimPanel({ claim, t, defaultExpiry, caseId, question, canLookUp = false }: { claim: ClaimDetail; t: Translate; defaultExpiry: number; caseId?: string; question?: { text: string; lang: string } | null; canLookUp?: boolean }) {
+export function ClaimPanel({ claim, t, defaultExpiry, reviewCase, question, canLookUp = false }: { claim: ClaimDetail; t: Translate; defaultExpiry: number; reviewCase?: CaseDetail; question?: { text: string; lang: string } | null; canLookUp?: boolean }) {
+  const caseId = reviewCase?.id;
   const card = claim.skill_cards.find((c) => c.status !== "revoked");
   const narrowed = claim.claim_text !== claim.drafted_text;
   const waiting = claim.outcome === "needs_context" && claim.context_status !== "provided";
@@ -33,7 +36,7 @@ export function ClaimPanel({ claim, t, defaultExpiry, caseId, question, canLookU
         {claim.missing_item && (
           <div className="rounded-md border border-gold/30 bg-gold-soft px-4 py-3">
             <p className="text-sm font-medium text-gold">{t("claim.missing")}</p>
-            <p className="mt-0.5 text-ink"><T>{claim.missing_item}</T></p>
+            <p className="mt-0.5 text-ink"><MissingItem text={claim.missing_item} item={reviewCase} /></p>
             {question && waiting && <p lang={question.lang} data-no-translate className="mt-2 text-sm text-ink">{question.text}</p>}
           </div>
         )}
@@ -41,7 +44,7 @@ export function ClaimPanel({ claim, t, defaultExpiry, caseId, question, canLookU
         {waiting && canLookUp && claim.context_status === "requested" && !card && <FollowUp claimId={claim.id} />}
         {waiting && claim.context_status !== "declined" && <ContextForm claimId={claim.id} />}
         {claim.outcome === "needs_context" && claim.context_status === "declined" && <p className="text-sm text-muted-foreground"><T>You declined to add context. That is not held against you, and the claim stays unverified.</T></p>}
-        {claim.context_status === "provided" && claim.outcome === "needs_context" && <p className="text-sm text-muted-foreground"><T>Your context is with a reviewer.</T></p>}
+        {claim.context_status === "provided" && (claim.outcome === "needs_context" || claim.outcome === "flagged") && <p className="text-sm text-muted-foreground"><T>Your context is with a reviewer.</T></p>}
         {claim.outcome === "flagged" && claim.context_status === "none" && <ContextForm claimId={claim.id} canDecline={false} />}
       </div>
       {(card || caseId || claim.outcome !== "rejected") && (

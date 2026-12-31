@@ -29,14 +29,14 @@ The workflow then pauses until a person acts: the candidate about a missing item
 
 If an item is missing, the candidate can let the agent ask the source for it (`POST /api/claims/[id]/follow-up`). The wider consent is stored first, anything else that arrives is dropped, and the checks run again. The candidate cannot type in a result.
 
-AI may look through the cleaned record, ask that one question and word summaries. It cannot add evidence, change an outcome or sign. If it fails, or names an event or test that is not in the evidence, fixed wording is used.
+AI may look through the cleaned record, ask that one question and word summaries. It cannot add evidence, change an outcome or sign. In a card it may only rearrange: any word that is neither neutral nor part of the fixed wording is refused, and Marathi always uses the fixed wording. If it fails, or names an event or test that is not in the evidence, fixed wording is used.
 
 ### Limits to know about
 
 - **Rings is not connected.** Its adapter is a defined interface that reports itself as unavailable.
 - **An invented log without any mistake in it is accepted.** On `/accuracy`, 11 of 12 and 8 of 10 cases are correct. No genuine work is flagged, but 3 of the 8 fakes are accepted. The cases were written by the people who wrote the rules, so this is a check of the logic, not real-world accuracy.
 - **Copy detection compares measurements only:** test durations and edit sizes. It does not detect pasted code, because code is not collected.
-- **Groq has not been tested with a real model yet,** only against a local stand-in server.
+- **Groq was tried by hand on the live site** with demo sessions on 31 December 2026. The automated tests use a local stand-in server.
 - **GitHub sessions cover one kind of work:** an automated check that failed and later passed. See below.
 - **The privacy policy and terms are drafts.** Someone qualified has to review them before the site opens to the public.
 - The local authentication service is a small emulator for development. A deployment uses Supabase Auth.
@@ -99,7 +99,7 @@ npm run dev           # terminal 2, then open http://localhost:3000
 1. Create a project and copy its URL, anon key and service role key.
 2. Under Authentication, URL Configuration, set the site URL and add `https://your-domain.example/auth/callback` to the redirect URLs.
 3. Under Authentication, set the minimum password length to 10 and keep email confirmation on.
-4. Under Authentication, set up your own SMTP service. The built-in one is only meant for testing and sends very few emails.
+4. Under Authentication, set up your own SMTP service. The built-in one delivers only to members of your Supabase organisation, so without your own service nobody else can confirm an email address or reset a password. Google sign-in works without it.
 5. Apply the migrations (section 7).
 
 `supabase/config.toml` holds the matching settings for people who use the Supabase CLI with Docker.
@@ -138,6 +138,7 @@ The migrations in `supabase/migrations` run in order:
 4. Skill categories, sources and default settings
 5. Connected accounts and the GitHub source
 6. Paused workflows, the search for copied sessions, and the `auto` AI setting. It changes the AI setting to `auto`, unless an administrator chose one
+7. Protects reviewers' decisions from new runs, frees the cases of reviewers who leave, limits listed cards to confirmed employers, and tells a suspended organisation that it is suspended
 
 `npm run db:local` applies the ones the local database does not have yet and keeps its data. After changing a migration that was already applied, run `npm run db:local:reset`, which **erases local data**. For a hosted project:
 
@@ -216,8 +217,9 @@ In PowerShell, write the last one as `$env:CRAWL_LOCALE="mr"; node scripts/crawl
 9. **Optional demo candidate.** `npm run deploy:demo` adds one invented candidate, marked as demo data, to the live database. It has no other role. Run it in a terminal and it asks you to choose a password. Without a terminal the account is created with no password, so nobody can sign in to it.
 10. **Optional Google sign-in.** In Google Cloud create an OAuth client of type "Web application" with the redirect address `https://<project-ref>.supabase.co/auth/v1/callback`. In Supabase open Authentication, Sign In / Providers, Google, enter the client ID and secret, and switch it on. The button appears on the site within about a minute. New people choose candidate or recruiter after signing in; nobody becomes reviewer or administrator this way. Local development has no Google sign-in, and the browser tests use an invented Google account.
 11. **Daily check.** `.github/workflows/site-check.yml` opens the live site once a day, and GitHub emails you if something fails. Reading the database daily also keeps a free Supabase project from being paused. In a fork, set the repository variable `SITE_URL` to your own address. GitHub stops scheduled workflows after 60 days without a commit; switch it back on under Actions.
-9. **Confirm employers** under Admin, Organisations. They cannot search before that.
-10. **Before opening to the public,** have the privacy policy and terms reviewed. Both pages say that contact details are missing until `OPERATOR_NAME` and `OPERATOR_CONTACT` are set.
+12. **Confirm employers** under Admin, Organisations. They cannot search before that.
+13. **Backups.** Check what your Supabase plan includes. Whatever it is, keep your own copy: run `npx supabase db dump --db-url "<connection string>" -f roles.sql --role-only`, then the same for the schema (`-f schema.sql`) and the data (`-f data.sql --use-copy --data-only`). The files contain personal data, so store them encrypted and outside the repository. Restore them once into an empty project to know that it works. No backup has been made or restored for the live project yet.
+14. **Before opening to the public,** have the privacy policy and terms reviewed. Both pages say that contact details are missing until `OPERATOR_NAME` and `OPERATOR_CONTACT` are set.
 
 **Changing the signing key.** Create one with `npm run keys:generate`, put it in `.env.deploy`, run `npm run deploy:check` to register it, change it in Vercel and deploy, then retire the old one under Admin, Signing keys. Cards signed with a retired key stay valid. Cards signed with a revoked key do not.
 

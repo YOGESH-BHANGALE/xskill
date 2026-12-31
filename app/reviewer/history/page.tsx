@@ -28,7 +28,7 @@ export default async function ReviewHistoryPage({ searchParams }: PageProps<"/re
                 <TableRow key={d.id}>
                   <TableCell className="font-mono text-xs">{d.review_cases ? <Link href={`/reviewer/cases/${d.case_id}`} className="text-ink underline-offset-4 hover:underline">{d.case_id.slice(0, 8)}</Link> : d.case_id.slice(0, 8)}</TableCell>
                   <TableCell className="font-medium text-ink"><T>{DECISIONS[d.decision]}</T><T>{d.appeal_id && ", on appeal"}</T></TableCell>
-                  <TableCell className="min-w-64 whitespace-normal"><T>{d.reason}</T></TableCell><TableCell><T>{formatDateTime(d.created_at)}</T></TableCell>
+                  <TableCell className="min-w-64 whitespace-normal">{d.reason}</TableCell><TableCell className="whitespace-nowrap"><T>{formatDateTime(d.created_at)}</T></TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>

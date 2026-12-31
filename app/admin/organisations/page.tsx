@@ -1,8 +1,10 @@
 import { Building2 } from "lucide-react";
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/dashboard/action-button";
+import { ConfirmAction } from "@/components/shared/confirm-action";
 import { EmptyState, PageHeader } from "@/components/shared/page";
 import { DemoTag } from "@/components/shared/status";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requirePageActor } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
@@ -29,7 +31,7 @@ export default async function OrganisationsPage() {
                 <TableCell>{o.employer_members.length}</TableCell><TableCell><T>{LABEL[o.status]}</T></TableCell><TableCell><T>{formatDate(o.created_at)}</T></TableCell>
                 <TableCell className="space-x-2 text-right">
                   {o.status !== "verified" && <ActionButton size="sm" path="/api/admin" body={set(o.id, "verified")} success={`${o.name} confirmed`} aria-label={`Confirm ${o.name}`}><T>Confirm</T></ActionButton>}
-                  {o.status !== "suspended" && <ActionButton size="sm" variant="destructive" path="/api/admin" body={set(o.id, "suspended")} success={`${o.name} suspended`} aria-label={`Suspend ${o.name}`}><T>Suspend</T></ActionButton>}
+                  {o.status !== "suspended" && <ConfirmAction trigger={<Button size="sm" variant="destructive" aria-label={`Suspend ${o.name}`}><T>Suspend</T></Button>} title={`Suspend ${o.name}?`} description="Its members lose access to every card at once. You can confirm the organisation again later." confirm="Suspend" path="/api/admin" body={set(o.id, "suspended")} success={`${o.name} suspended`} />}
                 </TableCell>
               </TableRow>
             ))}</TableBody>

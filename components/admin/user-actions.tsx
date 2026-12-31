@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ConfirmAction } from "@/components/shared/confirm-action";
 import { PendingButton } from "@/components/shared/pending-button";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -33,7 +34,11 @@ export function UserActions({ id, email, roles, status, self }: { id: string; em
             </label>
           ))}
         </fieldset>
-        {!self && <PendingButton variant={suspend ? "destructive" : "outline"} pending={pending} onClick={() => run("/api/admin", { body: { action: "set_user_status", userId: id, status: suspend ? "suspended" : "active" } }, { success: suspend ? "Account suspended" : "Account active again", onSuccess: () => setOpen(false) })}><T>{suspend ? "Suspend account" : "Reactivate account"}</T></PendingButton>}
+        {!self && (suspend ? (
+          <ConfirmAction trigger={<Button variant="destructive" disabled={pending}><T>Suspend account</T></Button>} title="Suspend this account?" description="The person is signed out of everything at once and cannot sign in. You can reactivate the account later." confirm="Suspend account" path="/api/admin" body={{ action: "set_user_status", userId: id, status: "suspended" }} success="Account suspended" />
+        ) : (
+          <PendingButton variant="outline" pending={pending} onClick={() => run("/api/admin", { body: { action: "set_user_status", userId: id, status: "active" } }, { success: "Account active again", onSuccess: () => setOpen(false) })}><T>Reactivate account</T></PendingButton>
+        ))}
       </DialogContent>
     </Dialog>
   );

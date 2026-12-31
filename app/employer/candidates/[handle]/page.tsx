@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PageHeader, Panel } from "@/components/shared/page";
 import { CardStatus, DemoTag } from "@/components/shared/status";
 import { Button } from "@/components/ui/button";
@@ -18,8 +17,7 @@ export const metadata: Metadata = { title: "Candidate" };
 export default async function CandidatePage({ params }: PageProps<"/employer/candidates/[handle]">) {
   const { handle } = await params;
   const actor = await requirePageActor("recruiter");
-  const org = await requirePageOrg(actor);
-  if (org.status === "suspended") notFound();
+  await requirePageOrg(actor);
   const [c, names] = await Promise.all([orNotFound(getCandidateForEmployer(actor, handle)), skillNames(actor.db)]);
   const t = translator("en");
   const skills = [...new Set(c.cards.filter((k) => k.status === "signed").flatMap((k) => k.skillSlugs))];

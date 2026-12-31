@@ -21,16 +21,15 @@ export default async function ComparePage({ searchParams }: PageProps<"/employer
   const { a, b } = await searchParams;
   const actor = await requirePageActor("recruiter");
   const org = await requirePageOrg(actor);
-  const active = org.status !== "suspended";
   const [shared, found, names] = await Promise.all([
-    active ? listSharedCards(actor) : [],
+    listSharedCards(actor),
     org.status === "verified" ? Promise.all([1, 2, 3].map((page) => searchCards(actor, { q: "", page }))).then((r) => r.flatMap((x) => x.hits)) : [],
     skillNames(actor.db),
   ]);
   const options = new Map<string, string>();
   for (const s of shared) if (s.card_id) options.set(s.card_id, `${s.title} (${s.handle})`);
   for (const h of found) options.set(h.card_id, `${h.title} (${h.handle})`);
-  const load = (id: unknown) => (active && typeof id === "string" && isUuid(id) ? verifyCard({ cardId: id, token: null, viewerId: actor.id }) : null);
+  const load = (id: unknown) => (typeof id === "string" && isUuid(id) ? verifyCard({ cardId: id, token: null, viewerId: actor.id }) : null);
   const [left, right] = await Promise.all([load(a), load(b)]);
   const pair = [left, right].filter((v): v is Verification => v !== null);
   for (const v of pair) if (!options.has(v.card.cardId)) options.set(v.card.cardId, v.card.title);

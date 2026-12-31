@@ -40,6 +40,13 @@ export function fromDbError(error: DbError): Error {
   }
 }
 
+/** Unwraps one page of a counted list. A page past the end is an empty page, not a failure. */
+export function paged<T>(r: { data: unknown; error: DbError | null; count: number | null }): { list: T[]; total: number } {
+  if (r.error?.code === "PGRST103") return { list: [], total: 0 };
+  if (r.error) throw fromDbError(r.error);
+  return { list: r.data as T[], total: r.count ?? 0 };
+}
+
 /** Unwraps a Supabase result with an explicit row type. */
 export async function rows<T>(query: PromiseLike<{ data: unknown; error: DbError | null }>): Promise<T> {
   const { data, error } = await query;

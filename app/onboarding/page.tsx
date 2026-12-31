@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FinishOnboarding, RoleChoice } from "@/components/forms/onboarding-actions";
 import { OrganisationForm } from "@/components/forms/organisation-form";
+import { LanguageMenu } from "@/components/layout/app-nav";
+import { Button } from "@/components/ui/button";
+import { signOut } from "@/lib/auth/actions";
 import { Logo } from "@/components/shared/logo";
 import { getActor, homeFor } from "@/lib/auth/session";
 import { getOrganisation } from "@/services/permissions/service";
@@ -26,7 +29,7 @@ export default async function OnboardingPage() {
   const org = recruiter ? await getOrganisation(actor) : null;
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:py-16">
-      <Logo />
+      <div className="flex flex-wrap items-center justify-between gap-2"><Logo /><div className="flex items-center"><LanguageMenu /><form action={signOut.bind(null, "local")}><Button type="submit" variant="ghost"><T>Sign out</T></Button></form></div></div>
       <main className="mt-12">
         {actor.roles.length === 0 ? (
           <>

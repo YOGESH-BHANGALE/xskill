@@ -64,7 +64,7 @@ We do not have a real-world figure. The page `/accuracy` runs the checks on 22 h
 No. Fixed rules decide the outcome, and people handle unclear cases. AI is optional. It may choose which parts of the record to look at, write a short finding, ask the candidate one question and word the summary. If it names a number or ID that is not in the evidence, its text is refused. The demonstrations on `/demo` run without AI.
 
 **Which AI model does it use?**
-None until a key is set. With a Groq key it uses `openai/gpt-oss-120b`. This has not been tested with the real model yet, only against a local stand-in server.
+With a Groq key it uses `openai/gpt-oss-120b`. Without a key, or when Groq fails, fixed wording is used.
 
 **Is it connected to Rings?**
 No. The connection point is defined, but nothing is connected. The product says "Not connected".

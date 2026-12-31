@@ -2,7 +2,7 @@ import "server-only";
 import type { Actor } from "@/lib/auth/session";
 import { getSigner } from "@/lib/crypto/issuer";
 import { env } from "@/lib/env";
-import { conflict, rows } from "@/lib/errors";
+import { conflict, paged, rows } from "@/lib/errors";
 import { rpc } from "@/lib/supabase/server";
 import type { AdminAction } from "@/lib/validation/schemas";
 import { getAdapter } from "@/services/sessions/adapters";
@@ -32,10 +32,10 @@ export const listOrganisations = (actor: Actor) =>
 export interface AuditRow { id: string; actor_id: string | null; action: string; entity_type: string; entity_id: string | null; metadata: Record<string, unknown>; created_at: string }
 export async function listAudit(actor: Actor, q: string, page: number) {
   let query = actor.db.from("audit_logs").select("*", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * ADMIN_PAGE, page * ADMIN_PAGE - 1);
-  const term = q.replace(/[^a-z._]/gi, "");
+  const term = q.trim().replace(/\s+/g, ".");
+  if (/[^a-z._]/i.test(term)) return { list: [], total: 0 }; // no action has such a name
   if (term) query = query.ilike("action", `%${term}%`);
-  const result = await query;
-  return { list: await rows<AuditRow[]>(Promise.resolve(result)), total: result.count ?? 0 };
+  return paged<AuditRow>(await query);
 }
 export interface CategoryRow { id: string; slug: string; name: string; name_mr: string; description: string; is_active: boolean; skills: { slug: string; name: string }[] }
 export const listCategories = (actor: Actor) => rows<CategoryRow[]>(actor.db.from("skill_categories").select("*, skills(slug, name)").order("name"));

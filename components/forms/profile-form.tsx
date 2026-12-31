@@ -13,12 +13,12 @@ import { T } from "@/lib/i18n/text";
 
 type Values = z.input<typeof profileSchema>;
 export function ProfileForm({ initial, email }: { initial: Values; email: string }) {
-  const { t } = useTranslator();
+  const { t, locale } = useTranslator();
   const form = useForm({ resolver: zodResolver(profileSchema), defaultValues: initial });
   const { run, pending } = useAction();
   const e = form.formState.errors;
   return (
-    <form method="post" noValidate className="max-w-2xl space-y-8" onSubmit={form.handleSubmit((v) => run("/api/profile", { body: v }, { success: "Profile saved" }))}>
+    <form method="post" noValidate className="max-w-2xl space-y-8" onSubmit={form.handleSubmit((v) => run("/api/profile", { body: { ...v, locale } }, { success: "Profile saved" }))}>
       <section className="space-y-5 rounded-lg border p-5">
         <div><h2 className="font-semibold"><T>Shown to employers</T></h2><p className="text-sm text-muted-foreground"><T>Appears next to your cards. Leave out anything that identifies you.</T></p></div>
         <Field id="headline" label="Headline" optional error={e.headline?.message}>{(p) => <Input {...p} placeholder="Backend work, APIs and testing" {...form.register("headline")} />}</Field>

@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: "Shared with me" };
 
 export default async function SharedPage() {
   const actor = await requirePageActor("recruiter");
-  const org = await requirePageOrg(actor);
-  const cards = org.status === "suspended" ? [] : await listSharedCards(actor);
+  await requirePageOrg(actor);
+  const cards = await listSharedCards(actor);
   const t = translator("en");
   return (
     <>

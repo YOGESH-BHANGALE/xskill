@@ -82,6 +82,13 @@ for (const [who, paths] of Object.entries(PAGES)) {
   });
 }
 
+test("being signed in is not enough to set a new password", async ({ browser }) => {
+  const { page } = await register(browser);
+  await page.goto("/reset-password");
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  expect((await page.request.post("/api/verify/record", { headers: { origin: "null" }, data: {} })).status()).toBe(403);
+});
+
 test("wide tables can be scrolled with the keyboard on a phone", async ({ browser }) => {
   const { page } = await signInDemo(browser, "Administrator");
   await page.setViewportSize({ width: 390, height: 844 });

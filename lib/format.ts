@@ -24,3 +24,4 @@ export const humanise = (s: string) => {
   const t = s.replace(/[._-]+/g, " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+export const withinDays = (at: string | null, days: number) => !!at && Date.now() - Date.parse(at) < days * 86_400_000;

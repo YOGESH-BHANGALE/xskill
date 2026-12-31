@@ -39,7 +39,7 @@ export default async function PrivacyPage() {
           {views.length ? (
             <Table>
               <TableHeader><TableRow><TableHead><T>Employer</T></TableHead><TableHead><T>Details seen</T></TableHead><TableHead><T>When</T></TableHead></TableRow></TableHeader>
-              <TableBody>{views.map((v) => <TableRow key={v.id}><TableCell className="font-medium text-ink"><T>{v.employer_organisations?.name ?? "Closed organisation"}</T></TableCell><TableCell>{v.fields.map((f) => t(`identity.${f}`)).join(", ")}</TableCell><TableCell>{formatDateTime(v.created_at, actor.locale)}</TableCell></TableRow>)}</TableBody>
+              <TableBody>{views.map((v) => <TableRow key={v.id}><TableCell className="font-medium text-ink"><T>{v.employer_organisations?.name ?? v.org_name ?? "Closed organisation"}</T></TableCell><TableCell>{v.fields.map((f) => t(`identity.${f}`)).join(", ")}</TableCell><TableCell>{formatDateTime(v.created_at, actor.locale)}</TableCell></TableRow>)}</TableBody>
             </Table>
           ) : <p className="p-5 text-muted-foreground"><T>No employer has opened your identity details.</T></p>}
         </Panel>

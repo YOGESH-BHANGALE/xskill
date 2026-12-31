@@ -9,7 +9,7 @@ const optionalText = (max: number) => z.string().trim().max(max, `Use at most ${
 const expiryDays = z.number().int().min(1).max(730).nullable();
 const fields = z.array(z.enum(IDENTITY_FIELDS)).max(5);
 
-export const password = z.string().min(10, "Use at least 10 characters.").max(128, "Use at most 128 characters.");
+export const password = z.string().min(10, "Use at least 10 characters.").max(128, "Use at most 128 characters.").refine((v) => new Set(v).size >= 3, "Use a password that is harder to guess.");
 export const loginSchema = z.object({ email: z.email("Enter a valid email address."), password: z.string().min(1, "Enter your password.") });
 export const registerSchema = z.object({
   fullName: text(2, 120, "Name"),
@@ -21,7 +21,8 @@ export const forgotSchema = z.object({ email: z.email("Enter a valid email addre
 export const resetSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The passwords do not match." });
 export const changePasswordSchema = z
   .object({ current: z.string().min(1, "Enter your current password."), password, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The passwords do not match." });
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The passwords do not match." })
+  .refine((v) => v.password !== v.current, { path: ["password"], message: "Choose a password you have not used here before." });
 export type ChangePassword = z.infer<typeof changePasswordSchema>;
 
 export const consentSchema = z.discriminatedUnion("granted", [
@@ -74,7 +75,7 @@ export const profileSchema = z.object({
   headline: optionalText(160),
   locale: z.enum(["en", "mr"]),
   full_name: optionalText(120),
-  phone: optionalText(32),
+  phone: optionalText(32).refine((v) => /^[+\d][\d ()./-]{4,}$|^$/.test(v), "Enter a phone number, for example +91 98765 43210."),
   location: optionalText(120),
   college: optionalText(160),
 });

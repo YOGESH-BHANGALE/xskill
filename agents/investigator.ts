@@ -37,11 +37,12 @@ Look only at what helps. Then answer with action "finish" and:
 Always return all four properties. For other actions set the other three to "", for example {"action":"edits","finding":"","questionEn":"","questionMr":""}. Use only facts you were given. Never accuse, praise or guess a reason. Return JSON only.`;
 
 const ACCUSES = /\b(fak(e|ed|ing)|fraud\w*|cheat\w*|lying|lied|dishonest\w*|plagiari\w*|suspicious|fabricat\w*|forged)\b/i;
+const ACCUSES_MR = /खोट|फसव|बनाव|नक्कल|लबाड|चोर/;
 const MARATHI = /[\u0900-\u097F]/;
 const MAX_STEPS = 3;
 
 const usable = (text: string, facts: string, min: number) =>
-  text.length >= min && text.length <= 400 && !OVERCLAIMS.test(text) && !ACCUSES.test(text) && !/https?:|[<>@]/.test(text) && !unknownReference(text, facts);
+  text.length >= min && text.length <= 400 && !OVERCLAIMS.test(text) && !ACCUSES.test(text) && !ACCUSES_MR.test(text) && !/https?:|[<>@]/.test(text) && !unknownReference(text, facts);
 
 /**
  * Investigator Agent. The one agent in which a model chooses its next step. It

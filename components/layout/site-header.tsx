@@ -20,7 +20,7 @@ export const SITE_LINKS = [
   { href: "/demo", label: "Live demo" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   return (
@@ -37,8 +37,12 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageMenu className="text-white hover:bg-white/10 hover:text-white" />
-          <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white"><Link href="/login"><T>Sign in</T></Link></Button>
-          <Button asChild className="bg-white text-ink hover:bg-white/90"><Link href="/register"><T>Get started</T></Link></Button>
+          {signedIn ? <Button asChild className="bg-white text-ink hover:bg-white/90"><Link href="/home" prefetch={false}><T>Go to my area</T></Link></Button> : (
+            <>
+              <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white"><Link href="/login"><T>Sign in</T></Link></Button>
+              <Button asChild className="bg-white text-ink hover:bg-white/90"><Link href="/register"><T>Get started</T></Link></Button>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-1 lg:hidden">
         <LanguageMenu className="text-white hover:bg-white/10 hover:text-white" />
@@ -50,8 +54,12 @@ export function SiteHeader() {
               {SITE_LINKS.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b py-3.5 text-base font-medium"><T>{l.label}</T></Link>)}
             </nav>
             <div className="mt-auto grid gap-2 p-4">
-              <Button asChild variant="outline" size="lg"><Link href="/login" onClick={() => setOpen(false)}><T>Sign in</T></Link></Button>
-              <Button asChild size="lg"><Link href="/register" onClick={() => setOpen(false)}><T>Get started</T></Link></Button>
+              {signedIn ? <Button asChild size="lg"><Link href="/home" prefetch={false}><T>Go to my area</T></Link></Button> : (
+                <>
+                  <Button asChild variant="outline" size="lg"><Link href="/login" onClick={() => setOpen(false)}><T>Sign in</T></Link></Button>
+                  <Button asChild size="lg"><Link href="/register" onClick={() => setOpen(false)}><T>Get started</T></Link></Button>
+                </>
+              )}
             </div>
           </SheetContent>
         </Sheet>

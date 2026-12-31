@@ -16,6 +16,8 @@ export type GitHubCommit = z.infer<typeof commit>;
 
 /** Reads public GitHub data. It never needs or asks for the candidate's GitHub password or token. */
 export class GitHubClient {
+  /** One limit for all requests of a run, so that a slow GitHub ends in a message and not in a cut-off run. */
+  private readonly deadline = AbortSignal.timeout(25_000);
   constructor(private readonly baseUrl: string, private readonly token?: string) {}
 
   private async get<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
@@ -23,7 +25,7 @@ export class GitHubClient {
     try {
       res = await fetch(`${this.baseUrl}${path}`, {
         headers: { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "xskill", ...(this.token ? { authorization: `Bearer ${this.token}` } : {}) },
-        signal: AbortSignal.timeout(15_000), cache: "no-store",
+        signal: AbortSignal.any([this.deadline, AbortSignal.timeout(15_000)]), cache: "no-store",
       });
     } catch {
       throw new AppError(502, "github_unreachable", "GitHub could not be reached. Try again in a moment.");

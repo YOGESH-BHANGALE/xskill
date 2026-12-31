@@ -5,6 +5,7 @@ import { adminSchema, decisionSchema, grantSchema, registerSchema, searchSchema 
 import { AnthropicProvider, createProvider } from "@/services/ai/provider";
 import { isLive } from "@/services/permissions/service";
 import { evaluate, type VerificationFacts } from "@/services/verification/evaluate";
+import { translate } from "@/lib/i18n/translate";
 
 const ok = { valid: true, keyTrusted: true, hashMatches: true, signatureMatches: true, computedHash: "" };
 const facts = (o: Partial<VerificationFacts> = {}): VerificationFacts => ({ signature: ok, cardStatus: "signed", expiresAt: null, claimOutcome: "supported", underReview: false, ...o });
@@ -74,5 +75,13 @@ describe("AI provider factory", () => {
     expect(createProvider("anthropic", null, {})).toBeNull();
     expect(createProvider("openai-compatible", null, { openAiUrl: "http://x" })).toBeNull();
     expect(createProvider("anthropic", null, { anthropicKey: "k" })).toBeInstanceOf(AnthropicProvider);
+  });
+});
+
+describe("Marathi text", () => {
+  it("translates counts but does not rearrange a sentence that a person wrote", () => {
+    const messages = { "{0} of {1}": "{1} पैकी {0}" };
+    expect(translate(messages, "3 of 4")).toBe("4 पैकी 3");
+    expect(translate(messages, "Not enough of the edit is visible.")).toBe("Not enough of the edit is visible.");
   });
 });

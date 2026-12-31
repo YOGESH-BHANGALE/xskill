@@ -54,7 +54,7 @@ export function route<B = undefined, P = undefined>(options: Options<B, P>, hand
 function assertSameOrigin(request: NextRequest) {
   // SameSite=Lax already blocks cross-site cookies on writes; this also covers sibling subdomains.
   const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.headers.get("host")) throw forbidden("Cross-origin request refused.");
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== request.headers.get("host"))) throw forbidden("Cross-origin request refused.");
 }
 
 async function readJson(request: NextRequest): Promise<unknown> {

@@ -42,6 +42,7 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
   const RANK = { supported: 0, needs_context: 1, flagged: 2, rejected: 3 };
   const ordered = [...claims].sort((a, b) => RANK[a.outcome] - RANK[b.outcome]);
   const found = claims.filter((c) => c.outcome === "supported").length;
+  const withReviewer = claims.length > 0 && claims.every((c) => c.outcome === "flagged");
   const removed = session.stats.fieldsRemoved ?? [];
 
   return (
@@ -52,6 +53,7 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
       {!done && (
         <Panel title={t("consent.title")} description={t("consent.lead")}>
           {session.status === "declined" && <p className="mb-5 rounded-md bg-surface px-4 py-3">{t("consent.declined")}</p>}
+          {session.status === "processing" && <p role="status" className="mb-5 rounded-md bg-surface px-4 py-3"><T>Xskill is still reading this work, or was interrupted. Reload the page in a minute. If nothing has changed by then, start again.</T></p>}
           {session.status === "failed" && <p role="alert" className="mb-5 rounded-md bg-destructive-soft px-4 py-3 text-destructive"><T>The session could not be processed. No new claims were made. You can try again.</T></p>}
           <ConsentForm sessionId={id} aiService={aiService} />
         </Panel>
@@ -60,11 +62,11 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
         <div className="space-y-8">
           {claims.length > 0 && (
             <div>
-              <h2 className="text-xl font-semibold tracking-tight"><T>{found > 0 ? `We found ${plural(found, "skill")} in this work` : "We need a little more before a card can be made"}</T></h2>
-              <p className="mt-1 text-muted-foreground"><T>{found > 0 ? "Choose one and make your card." : "See below what is missing."}</T></p>
+              <h2 className="text-xl font-semibold tracking-tight"><T>{found > 0 ? `We found ${plural(found, "skill")} in this work` : withReviewer ? "A person needs to look at this first" : "We need a little more before a card can be made"}</T></h2>
+              <p className="mt-1 text-muted-foreground"><T>{found > 0 ? "Choose one and make your card." : withReviewer ? "A reviewer checks it. You will get a notification with the decision." : "See below what is missing."}</T></p>
             </div>
           )}
-          {ordered.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} caseId={cases.find((k) => k.claim_id === c.id)?.id} question={question} canLookUp={paused?.waiting_for === "missing_item" && !!paused.wanted} />)}
+          {ordered.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} reviewCase={cases.find((k) => k.claim_id === c.id)} question={question} canLookUp={paused?.waiting_for === "missing_item" && !!paused.wanted} />)}
           <div className="space-y-3">
           <More title="Everything that was read" hint="Each event in order, and the skill it supports."><EvidenceTimeline events={events} links={links} t={t} /></More>
           <More title="What was collected and how it was checked" hint="Consent, what was dropped, and each checking step.">

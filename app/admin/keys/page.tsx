@@ -25,7 +25,7 @@ export default async function KeysPage() {
             <div className="min-w-0 flex-1 basis-80 space-y-1"><h2 className="font-mono text-sm font-semibold break-all">{k.keyId}{k.keyId === current && <span className="ml-2 font-sans font-normal text-muted-foreground"><T>in use</T></span>}</h2><p className="text-sm"><T>{STATUS[k.status]}</T></p><p className="text-sm text-muted-foreground"><T>{`${k.issuerName}, added ${formatDate(k.createdAt)}`}</T></p><p className="font-mono text-xs break-all text-muted-foreground">{k.publicKey}</p></div>
             <div className="flex gap-2">
               {k.status === "active" && k.keyId !== current && <ActionButton size="sm" variant="outline" path="/api/admin" body={body(k.keyId, "retired")} success="Key retired"><T>Retire</T></ActionButton>}
-              {k.status !== "revoked" && <ConfirmAction trigger={<Button size="sm" variant="destructive"><T>Revoke</T></Button>} title="Revoke this key?" description="Every card signed with it will immediately show an invalid signature. Do this only if the private key may have leaked." confirm="Revoke key" path="/api/admin" body={body(k.keyId, "revoked")} success="Key revoked" />}
+              {k.status !== "revoked" && <ConfirmAction trigger={<Button size="sm" variant="destructive"><T>Revoke</T></Button>} title="Revoke this key?" description="Every card signed with it will immediately show an invalid signature. Do this only if the private key may have leaked. If this is the key in use, no card can be signed until a new one is set up." confirm="Revoke key" path="/api/admin" body={body(k.keyId, "revoked")} success="Key revoked" />}
             </div>
           </li>
         ))}

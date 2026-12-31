@@ -135,9 +135,8 @@ describe("authenticity checks", () => {
 
 describe("AI wording is constrained", () => {
   const good = {
-    claim: "Debugged duplicate order creation and confirmed safe retries.",
+    claim: "Debugged duplicate order creation and validated the retry handling.",
     summaryEn: "Fixed an API that created an order twice. Test T17 failed first and passed after the edit.",
-    summaryMr: "ऑर्डर दोनदा तयार करणारी API दुरुस्त केली. T17 ही चाचणी आधी अयशस्वी आणि नंतर यशस्वी झाली.",
   };
   const provider = (out: unknown): TextProvider => ({ id: "ollama", model: "m", generateJson: vi.fn(async () => out) });
   const candidate = runEvidenceAgent(A(), taskA).candidates[0]!;
@@ -145,14 +144,17 @@ describe("AI wording is constrained", () => {
 
   it("accepts wording that stays within the evidence", async () => {
     expect(rejectReason(good, A(), template)).toBeNull();
-    expect(await runSkillAgent(taskA, candidate, A(), provider(good))).toMatchObject({ source: "ai", text: { claim: good.claim } });
+    expect(await runSkillAgent(taskA, candidate, A(), provider(good))).toMatchObject({ source: "ai", text: { claim: good.claim, summaryMr: template.summaryMr } });
+    // Two answers that the live model gave on 31 December 2026.
+    const live = templateFor(taskA, { ...candidate, key: "investigation" });
+    expect(rejectReason({ claim: "Inspected the running system before changing code, then resolved the issue covered by test T17.", summaryEn: "The runtime state was inspected several times before the first code edit. Test T17 failed before the edit and passed after the changes." }, A(), live)).toBeNull();
   });
   it.each([
     ["an invented test", { summaryEn: "Test T17 failed and test T99 passed after the edit." }, "unknown_reference"],
     ["an invented number", { summaryEn: "Reduced duplicate orders by 40 percent after test T17 passed." }, "unknown_reference"],
-    ["a Devanagari number", { summaryMr: "चाचणी ९९ यशस्वी झाली." }, "unknown_reference"],
+    ["another script", { summaryEn: "चाचणी ९९ यशस्वी झाली आणि API दुरुस्त झाली." }, "wrong_language"],
     ["exaggeration", { claim: "Is an expert in debugging duplicate order issues." }, "overclaim"],
-    ["English in place of Marathi", { summaryMr: "Fixed the API." }, "marathi_missing"],
+    ["an invented achievement", { claim: "Fixed a critical security hole in a banking payment system and led the team." }, "unknown_word"],
     ["markup", { summaryEn: "Fixed the API. <img src=x> Test T17 passed." }, "unexpected_markup"],
   ])("refuses %s", (_, change, reason) => expect(rejectReason({ ...good, ...change }, A(), template)).toBe(reason));
   it("falls back when the provider fails or returns the wrong shape", async () => {

@@ -29,7 +29,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/employer
               <TableBody>{list.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell className="font-medium text-ink">{c.skill_cards ? <Link href={`/employer/cards/${c.card_id}`} className="underline-offset-4 hover:underline"><T>{c.skill_cards.title}</T></Link> : <T>No longer visible to you</T>}</TableCell>
-                  <TableCell><T>{c.version ?? "Unsigned"}</T></TableCell><TableCell><ResultStatus result={c.result} /></TableCell><TableCell><T>{formatDateTime(c.created_at)}</T></TableCell><TableCell><T>{`${c.duration_ms} ms`}</T></TableCell>
+                  <TableCell><T>{c.version ?? "Unsigned"}</T></TableCell><TableCell><ResultStatus result={c.result} /></TableCell><TableCell className="whitespace-nowrap"><T>{formatDateTime(c.created_at)}</T></TableCell><TableCell><T>{`${c.duration_ms} ms`}</T></TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>

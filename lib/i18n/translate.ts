@@ -7,7 +7,7 @@ function compile(messages: Messages): Compiled {
   if (known) return known;
   const patterns = Object.entries(messages).filter(([k]) => k.includes("{0}")).map(([key, out]) => {
     const fixed = key.split(/\{\d\}/);
-    const source = fixed.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)");
+    const source = fixed.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(key === "{0} of {1}" ? "(\\d+)" : "(.+?)"); // a bare "of" is in many sentences that people write
     return { test: new RegExp(`^${source}$`), out, weight: fixed.join("").length };
   }).sort((a, b) => b.weight - a.weight); // the most specific sentence wins
   const compiled = { exact: messages, patterns };

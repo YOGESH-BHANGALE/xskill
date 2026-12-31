@@ -52,7 +52,7 @@ export function VerificationView({ v, identity, skillNames, children }: { v: Ver
           {p ? (
             <>
               <div className={cn(broken && "opacity-60")}>
-                <SkillRecord title={p.title} claim={p.claim} evidence={p.evidence} issuer={v.issuer} status={<ResultStatus result={v.result} />} verified={v.result === "valid"} version={p.version} issuedAt={card.signed!.signedAt} hash={card.signed!.payloadHash} identity={identity} limitations={p.limitations} synthetic={p.synthetic} summary={<SummaryText en={p.summary.en} mr={p.summary.mr} initial="en" />} />
+                <SkillRecord title={p.title} claim={p.claim} evidence={p.evidence} issuer={v.issuer} status={<ResultStatus result={v.result} />} verified={v.result === "valid"} version={p.version} issuedAt={card.signed!.signedAt} hash={card.signed!.payloadHash} identity={identity} limitations={p.limitations} synthetic={p.synthetic} summary={<SummaryText en={p.summary.en} mr={p.summary.mr} />} />
               </div>
               <Meaning />
               {!broken && (

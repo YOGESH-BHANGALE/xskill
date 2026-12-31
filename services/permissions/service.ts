@@ -34,7 +34,7 @@ export interface RequestRow {
   responded_at: string | null;
   created_at: string;
   employer_organisations: Pick<OrgRow, "name" | "status" | "is_demo"> | null;
-  skill_cards: { title: string } | null;
+  skill_cards: { title: string; status: "draft" | "signed" | "revoked" } | null;
 }
 
 export const isLive = (g: Pick<GrantRow, "revoked_at" | "expires_at">, now = Date.now()) => !g.revoked_at && (!g.expires_at || Date.parse(g.expires_at) > now);
@@ -43,10 +43,10 @@ export const isLive = (g: Pick<GrantRow, "revoked_at" | "expires_at">, now = Dat
 export const listGrants = (actor: Actor) =>
   rows<GrantRow[]>(actor.db.from("employer_access_grants").select("*, employer_organisations(name, status, is_demo), skill_cards(title)").eq("candidate_id", actor.id).order("created_at", { ascending: false }).limit(200));
 export const listIncomingRequests = (actor: Actor) =>
-  rows<RequestRow[]>(actor.db.from("access_requests").select("*, employer_organisations(name, status, is_demo), skill_cards(title)").eq("candidate_id", actor.id).order("created_at", { ascending: false }).limit(100));
+  rows<RequestRow[]>(actor.db.from("access_requests").select("*, employer_organisations(name, status, is_demo), skill_cards(title, status)").eq("candidate_id", actor.id).order("created_at", { ascending: false }).limit(100));
 export const listIdentityViews = (actor: Actor) =>
-  rows<{ id: string; fields: IdentityField[]; created_at: string; employer_organisations: { name: string } | null }[]>(
-    actor.db.from("identity_access_events").select("id, fields, created_at, employer_organisations(name)").eq("candidate_id", actor.id).order("created_at", { ascending: false }).limit(100),
+  rows<{ id: string; fields: IdentityField[]; created_at: string; org_name: string | null; employer_organisations: { name: string } | null }[]>(
+    actor.db.from("identity_access_events").select("id, fields, created_at, org_name, employer_organisations(name)").eq("candidate_id", actor.id).order("created_at", { ascending: false }).limit(100),
   );
 /** Demo employers are offered only to demo accounts and for demo cards, never mixed into real sharing. */
 export const listEmployers = (actor: Actor, demo: boolean) =>
@@ -100,6 +100,12 @@ export interface SharedCard {
   card_status: "draft" | "signed" | "revoked";
   is_demo: boolean;
 }
+/** The cards among these that this recruiter can open without a share link. */
+export async function openableCards(actor: Actor, ids: string[]) {
+  if (!ids.length) return new Map<string, { title: string; is_demo: boolean }>();
+  const list = await rpc<{ id: string; title: string; is_demo: boolean }[]>("openable_cards", { p_actor: actor.id, p_cards: [...new Set(ids)] });
+  return new Map(list.map(({ id, title, is_demo }) => [id, { title, is_demo }]));
+}
 export const listSharedCards = (actor: Actor) => rpc<SharedCard[]>("employer_shared_cards", { p_actor: actor.id });
 
 export interface EmployerCandidate {
@@ -124,5 +130,8 @@ export const requestAccess = (actor: Actor, r: { cardId: string; fields: Identit
 export async function listOutgoingRequests(actor: Actor) {
   const org = await getOrganisation(actor);
   if (!org) return [];
-  return rows<Omit<RequestRow, "employer_organisations" | "skill_cards">[]>(actor.db.from("access_requests").select("id, card_id, fields, message, status, responded_at, created_at").eq("org_id", org.id).order("created_at", { ascending: false }).limit(200));
+  const list = await rows<Omit<RequestRow, "employer_organisations" | "skill_cards">[]>(actor.db.from("access_requests").select("id, card_id, fields, message, status, responded_at, created_at").eq("org_id", org.id).order("created_at", { ascending: false }).limit(200));
+  const cards = await openableCards(actor, list.map((r) => r.card_id));
+  /** Null when the organisation can no longer open the card. */
+  return list.map((r) => ({ ...r, title: cards.get(r.card_id)?.title ?? null }));
 }

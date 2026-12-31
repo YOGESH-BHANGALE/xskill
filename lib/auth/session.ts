@@ -1,7 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { forbidden, rows, unauthenticated } from "@/lib/errors";
+import { AppError, forbidden, rows, unauthenticated } from "@/lib/errors";
+import { isOutage } from "@/lib/supabase/reach";
 import { userClient, type UserClient } from "@/lib/supabase/server";
 import type { Locale, Role } from "@/types/domain";
 
@@ -27,6 +28,8 @@ export interface Actor {
 export const getActor = cache(async (): Promise<Actor | null> => {
   const db = await userClient();
   const { data, error } = await db.auth.getUser();
+  // An outage is not a sign-out: the page shows an error and a retry, not the login form.
+  if (isOutage(error)) throw new AppError(503, "busy", "The service is not reachable right now. Try again in a moment.");
   if (error || !data.user) return null;
   const [profile, roles] = await Promise.all([
     rows<{ handle: string; headline: string | null; locale: Locale; status: string; onboarded_at: string | null; is_demo: boolean } | null>(

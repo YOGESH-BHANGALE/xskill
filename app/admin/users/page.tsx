@@ -25,14 +25,14 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       <AdminSearch action="/admin/users" value={q} label="Email or reference" />
       <div className="rounded-lg border bg-card">
         <Table>
-          <TableHeader><TableRow><TableHead><T>User</T></TableHead><TableHead><T>Roles</T></TableHead><TableHead><T>Organisation</T></TableHead><TableHead><T>Status</T></TableHead><TableHead><T>Joined</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead><T>User</T></TableHead><TableHead className="hidden sm:table-cell"><T>Roles</T></TableHead><TableHead className="hidden sm:table-cell"><T>Organisation</T></TableHead><TableHead><T>Status</T></TableHead><TableHead className="hidden sm:table-cell"><T>Joined</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
           <TableBody>
             {users.map((u) => (
               <TableRow key={u.id}>
-                <TableCell><span className="flex items-center gap-2 font-medium text-ink">{u.email}{u.is_demo && <DemoTag />}</span><span className="font-mono text-xs text-muted-foreground">{u.handle}</span></TableCell>
-                <TableCell><T>{u.roles.map(humanise).join(", ") || "None"}</T></TableCell><TableCell>{u.organisation ?? ""}</TableCell>
+                <TableCell><span className="flex items-center gap-2 font-medium break-all text-ink">{u.email}{u.is_demo && <DemoTag />}</span><span className="font-mono text-xs text-muted-foreground">{u.handle}</span></TableCell>
+                <TableCell className="hidden sm:table-cell"><T>{u.roles.map(humanise).join(", ") || "None"}</T></TableCell><TableCell className="hidden sm:table-cell">{u.organisation ?? ""}</TableCell>
                 <TableCell>{u.status === "active" ? <Status tone="good" icon={CircleCheck}><T>Active</T></Status> : <Status tone="bad" icon={Ban}><T>Suspended</T></Status>}</TableCell>
-                <TableCell><T>{formatDate(u.created_at)}</T></TableCell>
+                <TableCell className="hidden whitespace-nowrap sm:table-cell"><T>{formatDate(u.created_at)}</T></TableCell>
                 <TableCell className="text-right"><UserActions id={u.id} email={u.email} roles={u.roles} status={u.status} self={u.id === actor.id} /></TableCell>
               </TableRow>
             ))}

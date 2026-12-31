@@ -28,7 +28,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/employe
   const { page, ...filters } = f;
   const [{ hits, total }, catalogue] = await Promise.all([searchCards(actor, f), listSkillCatalogue(actor.db)]);
   const names = new Map(catalogue.map((s) => [s.slug, s.name]));
-  const categories = [...new Map(catalogue.map((s) => [s.skill_categories.slug, s.skill_categories])).values()];
+  const categories = [...new Map(catalogue.filter((s) => s.skill_categories.is_active).map((s) => [s.skill_categories.slug, s.skill_categories])).values()];
   const t = translator("en");
   const href = (to: number) => {
     const p = new URLSearchParams({ page: String(to) });

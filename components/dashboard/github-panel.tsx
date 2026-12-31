@@ -11,12 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAction } from "@/hooks/use-action";
-import { T } from "@/lib/i18n/text";
+import { T, useTr } from "@/lib/i18n/text";
 
 const PATH = "/api/connections/github";
 const EXPOSURE = "GitHub activity is public. Someone could compare the times on a signed card with your public activity and work out who you are.";
 
 export function GitHubPanel({ login }: { login: string | null }) {
+  const tr = useTr();
   const [name, setName] = useState("");
   const [proof, setProof] = useState<{ login: string; code: string }>();
   const { run, pending } = useAction<{ login: string; code: string }>();
@@ -37,7 +38,7 @@ export function GitHubPanel({ login }: { login: string | null }) {
     <Panel title="Use my GitHub" description="Real work from public repositories you own.">
       {!proof ? (
         <form className="flex max-w-md flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void run(PATH, { body: { login: name, step: "start" } }, { refresh: false, onSuccess: setProof }); }}>
-          <div className="min-w-0 flex-1 basis-56 space-y-1.5"><Label htmlFor="github-login"><T>GitHub username</T></Label><Input id="github-login" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={39} required /></div>
+          <div className="min-w-0 flex-1 basis-56 space-y-1.5"><Label htmlFor="github-login"><T>GitHub username</T></Label><Input id="github-login" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={39} required pattern="[A-Za-z0-9](-?[A-Za-z0-9])*" title={tr("Letters, numbers and single hyphens only.")} /></div>
           <PendingButton type="submit" pending={pending} disabled={!name.trim()}><T>Continue</T></PendingButton>
         </form>
       ) : (

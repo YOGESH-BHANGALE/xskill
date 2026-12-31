@@ -10,6 +10,8 @@ import { rpc, serviceClient, userClient } from "@/lib/supabase/server";
 import { changePasswordSchema, forgotSchema, loginSchema, registerSchema, resetSchema } from "@/lib/validation/schemas";
 import { readSetting } from "@/services/ai/settings";
 import { DEMO_ACCOUNTS } from "@/services/demo-accounts";
+import { isOutage } from "@/lib/supabase/reach";
+import { endReset, mayReset } from "./recovery";
 import { googleReady } from "./providers";
 import { getActor, homeFor, requireActor } from "./session";
 import { safeNext } from "./safe-next";
@@ -19,6 +21,9 @@ export interface FormResult {
   fields?: Record<string, string[]>;
   notice?: string;
 }
+
+const BUSY = "The sign-in service is busy or not reachable. Try again in a minute.";
+const NO_MAIL = ["email_address_not_authorized", "over_email_send_rate_limit"];
 
 /** Expected problems become a message. Next.js redirects pass through untouched. */
 async function guard(work: () => Promise<FormResult>): Promise<FormResult> {
@@ -50,7 +55,8 @@ export async function login(input: unknown, next?: string): Promise<FormResult> 
     await rateLimit("login-ip", clientKey(await headers()), 30, 600);
     await rateLimit("login-account", hashSubject(email.toLowerCase()), 10, 600);
     const { error } = await (await userClient()).auth.signInWithPassword({ email, password });
-    // One message for every cause, so this form does not reveal who has an account.
+    if (isOutage(error)) return { error: BUSY };
+    // One message for every other cause, so this form does not reveal who has an account.
     if (error) return { error: "That email and password do not match an account, or the email is not confirmed yet." };
     redirect(await landing(next));
   });
@@ -94,6 +100,10 @@ export async function register(input: unknown): Promise<FormResult> {
       email, password,
       options: { emailRedirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback`, data: { full_name: fullName, requested_role: role, locale } },
     });
+    if (error && (NO_MAIL.includes(error.code ?? "") || isOutage(error))) {
+      console.error("[auth] sign-up email", error.code ?? error.status);
+      return { error: "We could not send the confirmation email. Continue with Google instead, or try again later." };
+    }
     if (error) return { error: error.code === "weak_password" ? "Choose a longer or less common password." : "The account could not be created. If you already have one, sign in or reset your password." };
     if (!data.session) return { notice: "Check your email for a link to confirm your account." };
     redirect("/onboarding");
@@ -106,7 +116,7 @@ export async function forgotPassword(input: unknown): Promise<FormResult> {
     await rateLimit("forgot", clientKey(await headers()), 8, 3600);
     const { error } = await (await userClient()).auth.resetPasswordForEmail(email, { redirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/reset-password` });
     if (error) console.error("[auth] reset email", error.code);
-    return { notice: "If an account exists for that address, a reset link is on its way. It works for one hour." };
+    return { notice: "If an account exists for that address, a reset link is on its way. It works for one hour. If nothing arrives, you can sign in with Google using the same address." };
   });
 }
 
@@ -114,8 +124,10 @@ export async function resetPassword(input: unknown): Promise<FormResult> {
   return guard(async () => {
     const { password } = parse(resetSchema, input);
     const actor = await requireActor();
+    if (!(await mayReset(actor.id))) return { error: "The password could not be changed. Request a new link." };
     const { error } = await actor.db.auth.updateUser({ password });
     if (error) return { error: error.code === "same_password" ? "Choose a password you have not used here before." : "The password could not be changed. Request a new link." };
+    await endReset();
     await actor.db.auth.signOut({ scope: "others" }); // anyone else holding a session is signed out
     redirect(homeFor(actor));
   });
@@ -128,6 +140,7 @@ export async function changePassword(input: unknown): Promise<FormResult> {
     const actor = await requireActor();
     await rateLimit("change-password", hashSubject(actor.id), 8, 600);
     const check = await actor.db.auth.signInWithPassword({ email: actor.email, password: current });
+    if (isOutage(check.error)) return { error: BUSY };
     if (check.error) return { error: "The current password is not correct." };
     const { error } = await actor.db.auth.updateUser({ password });
     if (error) return { error: error.code === "same_password" ? "Choose a password you have not used here before." : "The password could not be changed. Try again." };
