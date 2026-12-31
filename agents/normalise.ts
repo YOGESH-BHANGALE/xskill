@@ -11,7 +11,7 @@ const count = z.number().int().min(0).max(1_000_000);
  * into storage. Every allowed string is an enum or a tight pattern, never prose.
  */
 const DATA_SCHEMAS: Record<EventType, z.ZodType<EventData>> = {
-  test_run: z.object({ testId: z.string().regex(/^[A-Z]{1,3}\d{1,5}$/), result: z.enum(["pass", "fail"]), durationMs: count.optional() }),
+  test_run: z.object({ testId: z.string().regex(/^[A-Z]{1,3}\d{1,5}$/), result: z.enum(["pass", "fail"]), durationMs: count.optional(), definition: z.string().regex(/^[a-f0-9]{8,64}$/).optional() }),
   code_edit: z.object({ target: z.enum(["source", "test", "config"]), linesAdded: count.default(0), linesRemoved: count.default(0) }),
   error_observed: z.object({ errorCode: z.string().regex(/^[A-Z][A-Z0-9_]{2,40}$/) }),
   debug_inspection: z.object({ inspection: z.enum(["breakpoint", "log", "query", "trace"]) }),

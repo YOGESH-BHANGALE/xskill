@@ -1,5 +1,8 @@
+import { normaliseEvents } from "@/agents/normalise";
+import { distinctive } from "@/agents/similarity";
 import type { RawSessionEvent, SessionTask } from "@/agents/types";
 import { notFound } from "@/lib/errors";
+import { EVENT_TYPES } from "@/types/domain";
 import type { SessionDescriptor, SessionSourceAdapter } from "./types";
 
 type Step = [secondsAfterPrevious: number, type: string, data: Record<string, unknown>];
@@ -27,6 +30,8 @@ function build(prefix: string, startedAt: string, steps: Step[]): RawSessionEven
 interface Scenario extends SessionDescriptor {
   task: SessionTask;
   events: RawSessionEvent[];
+  /** Exists at the source, but was recorded after the session ended. */
+  later?: RawSessionEvent[];
 }
 
 const genuine = build("A", "2026-11-18T09:02:11Z", [
@@ -58,6 +63,8 @@ const missing = build("B", "2026-11-20T13:40:05Z", [
   [9, "session_marker", { marker: "end" }],
 ]);
 
+const missingLater: RawSessionEvent[] = [{ id: "EVT-B-009", seq: 9, type: "test_run", at: "2026-11-20T14:21:40.000Z", testId: "T21", result: "pass", durationMs: 1916, author: "Sample Person" }];
+
 const cycle: Step[] = [
   [20, "code_edit", { target: "source", linesAdded: 2, linesRemoved: 2, file: "src/import/round.ts" }],
   [20, "test_run", { testId: "T33", result: "fail", durationMs: 812 }],
@@ -70,15 +77,19 @@ const suspicious = build("C", "2026-11-23T18:10:00Z", [
   [20, "session_marker", { marker: "end" }],
 ]);
 
-const scenario = (ref: string, title: string, taskSummary: string, task: SessionTask, events: RawSessionEvent[]): Scenario => ({
-  ref, title, taskSummary, task, events, startedAt: events[0]!.at, endedAt: events.at(-1)!.at,
+// The record of case A handed in again a week later under new IDs.
+const copied = genuine.map((e) => ({ ...e, id: e.id.replace("-A-", "-D-"), at: new Date(Date.parse(e.at) + 7 * 86_400_000 + 5_400_000).toISOString() }));
+
+const scenario = (ref: string, title: string, taskSummary: string, task: SessionTask, events: RawSessionEvent[], later?: RawSessionEvent[]): Scenario => ({
+  ref, title, taskSummary, task, events, later, startedAt: events[0]!.at, endedAt: events.at(-1)!.at,
 });
 
 export const SCENARIOS: Record<string, Scenario> = Object.fromEntries(
   [
     scenario("demo-genuine", "Duplicate orders on retry", "An order API created the same order twice when a request was retried.", { issueCode: "duplicate_order", targetTestId: "T17" }, genuine),
-    scenario("demo-missing", "Webhook timeout", "A webhook endpoint timed out when a downstream service was slow.", { issueCode: "webhook_timeout", targetTestId: "T21" }, missing),
+    scenario("demo-missing", "Webhook timeout", "A webhook endpoint timed out when a downstream service was slow.", { issueCode: "webhook_timeout", targetTestId: "T21" }, missing, missingLater),
     scenario("demo-suspicious", "Rounding error in import", "A data import rounded currency amounts incorrectly.", { issueCode: "import_rounding", targetTestId: "T33" }, suspicious),
+    scenario("demo-copied", "Checkout order fix", "A checkout service stored an order twice after a retry.", { issueCode: "duplicate_order", targetTestId: "T17" }, copied),
   ].map((s) => [s.ref, s]),
 );
 
@@ -97,5 +108,14 @@ export const syntheticAdapter: SessionSourceAdapter = {
   fetchEvents: async (ref, types) => {
     const wanted = new Set<string>(types);
     return find(ref).events.filter((e) => wanted.has(e.type)).map((e) => ({ ...e }));
+  },
+  fetchLater: async (ref, wanted) => (find(ref).later ?? []).filter((e) => e.type === wanted.type && e.testId === wanted.testId).map((e) => ({ ...e })),
+  /** Every demo account gets the same sessions, so they are compared with each other and not across accounts. */
+  findCopy: (ref, events) => {
+    const own = new Set(distinctive(events).map((e) => e.fingerprint));
+    const { startedAt } = find(ref);
+    const earlier = Object.values(SCENARIOS).filter((s) => s.startedAt < startedAt);
+    return earlier.map((s) => ({ samePerson: false, matched: normaliseEvents(s.events, EVENT_TYPES).events.map((e) => e.fingerprint).filter((f) => own.has(f)) }))
+      .sort((a, b) => b.matched.length - a.matched.length)[0] ?? null;
   },
 };

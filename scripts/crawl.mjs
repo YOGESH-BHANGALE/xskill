@@ -9,7 +9,7 @@ const base = process.env.BASE_URL ?? "http://localhost:3200";
 const shots = process.argv[2];
 if (shots) mkdirSync(shots, { recursive: true });
 const ROLES = {
-  public: { start: ["/", "/about", "/how-it-works", "/candidates", "/recruiters", "/security", "/demo", "/privacy", "/terms", "/verify", "/login", "/register", "/forgot-password", "/verify/00000000-0000-4000-8000-000000000000"] },
+  public: { start: ["/", "/about", "/how-it-works", "/candidates", "/recruiters", "/security", "/demo", "/accuracy", "/privacy", "/terms", "/verify", "/login", "/register", "/forgot-password", "/verify/00000000-0000-4000-8000-000000000000"] },
   candidate: { login: "Candidate A", root: "/dashboard" },
   missing: { login: "Candidate B", root: "/dashboard" },
   flagged: { login: "Candidate C", root: "/dashboard" },

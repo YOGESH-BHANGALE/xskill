@@ -13,19 +13,28 @@ export interface TextProvider {
   generateJson(request: JsonRequest): Promise<unknown>;
 }
 
-export const PROVIDER_IDS = ["template", "ollama", "openai-compatible", "anthropic"] as const;
+export const PROVIDER_IDS = ["auto", "template", "groq", "ollama", "openai-compatible", "anthropic"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 const TIMEOUT_MS = 45_000;
 
-async function post(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
-  const res = await fetch(url, {
+const MAX_WAIT_S = 5;
+
+async function post(url: string, headers: Record<string, string>, body: unknown, timeoutMs = TIMEOUT_MS): Promise<unknown> {
+  const send = () => fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
+  let res = await send();
+  // Free plans allow few requests a minute. A short wait is worth it, a long one is not.
+  const wait = res.status === 429 ? Number(res.headers.get("retry-after")) : NaN;
+  if (wait > 0 && wait <= MAX_WAIT_S) {
+    await new Promise((done) => setTimeout(done, wait * 1000));
+    res = await send();
+  }
   // The body may echo the prompt or account details, so only the status is reported.
   if (!res.ok) throw new Error(`AI provider returned ${res.status}`);
   return res.json();
@@ -57,6 +66,21 @@ export class OpenAiCompatibleProvider implements TextProvider {
   }
 }
 
+/** Groq speaks the same interface. Its free plan has small limits, so answers are kept short. */
+export class GroqProvider implements TextProvider {
+  readonly id = "groq";
+  constructor(readonly model: string, private readonly apiKey: string, private readonly baseUrl = "https://api.groq.com/openai/v1") {}
+  async generateJson({ system, user, schema }: JsonRequest) {
+    const out = await post(`${this.baseUrl}/chat/completions`, { authorization: `Bearer ${this.apiKey}` }, {
+      model: this.model, max_completion_tokens: 1500, reasoning_effort: "low",
+      messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema } },
+    }, 15_000);
+    const parsed = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1) }).parse(out);
+    return JSON.parse(parsed.choices[0]!.message.content);
+  }
+}
+
 export class AnthropicProvider implements TextProvider {
   readonly id = "anthropic";
   constructor(readonly model: string, private readonly apiKey: string) {}
@@ -74,30 +98,52 @@ export class AnthropicProvider implements TextProvider {
 }
 
 export interface ProviderCredentials {
+  groqKey?: string;
   ollamaUrl?: string;
   openAiUrl?: string;
   openAiKey?: string;
   anthropicKey?: string;
 }
 
-export const DEFAULT_MODELS: Record<Exclude<ProviderId, "template">, string> = {
+export const DEFAULT_MODELS: Record<Exclude<ProviderId, "template" | "auto">, string> = {
+  groq: "openai/gpt-oss-120b",
   ollama: "llama3.1",
   "openai-compatible": "",
   anthropic: "claude-opus-5-6",
 };
 
 export function isConfigured(id: ProviderId, c: ProviderCredentials): boolean {
+  if (id === "groq") return !!c.groqKey;
   if (id === "ollama") return !!c.ollamaUrl;
   if (id === "openai-compatible") return !!c.openAiUrl;
   if (id === "anthropic") return !!c.anthropicKey;
   return true;
 }
 
+/** One time limit for all calls of a run, so that a slow model cannot use up the whole request. */
+export function withDeadline(provider: TextProvider, ms: number): TextProvider {
+  const end = Date.now() + ms;
+  return {
+    id: provider.id,
+    model: provider.model,
+    generateJson: async (request) => {
+      const left = end - Date.now();
+      if (left <= 0) throw new Error("The time for AI is used up");
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("AI took too long")), left); });
+      return Promise.race([provider.generateJson(request), late]).finally(() => clearTimeout(timer));
+    },
+  };
+}
+
 /** Null means standard wording: the workflow is complete without any AI provider. */
 export function createProvider(id: ProviderId, model: string | null, c: ProviderCredentials): TextProvider | null {
+  // "auto" needs no visit to the admin page: it uses Groq as soon as the server has a key.
+  if (id === "auto") return createProvider("groq", null, c);
   if (id === "template" || !isConfigured(id, c)) return null;
   const name = model || DEFAULT_MODELS[id];
   if (!name) return null;
+  if (id === "groq") return new GroqProvider(name, c.groqKey!);
   if (id === "ollama") return new OllamaProvider(name, c.ollamaUrl!);
   if (id === "openai-compatible") return new OpenAiCompatibleProvider(name, c.openAiUrl!, c.openAiKey);
   return new AnthropicProvider(name, c.anthropicKey!);

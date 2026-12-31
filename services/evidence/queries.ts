@@ -1,8 +1,9 @@
 import "server-only";
-import type { EventData, WorkflowStep } from "@/agents/types";
+import type { EventData, WantedItem, WorkflowStep } from "@/agents/types";
 import type { Actor } from "@/lib/auth/session";
 import { notFound, rows } from "@/lib/errors";
 import { rpc } from "@/lib/supabase/server";
+import { nudgeByClaim } from "@/services/workflow/threads";
 import type { ClaimOutcome, Confidence, EventType, EvidenceRole, ValidationCheck } from "@/types/domain";
 
 export interface EventRow {
@@ -89,8 +90,16 @@ export async function latestRun(actor: Actor, sessionId: string) {
   );
 }
 
-export const submitContext = (actor: Actor, claimId: string, body: string | null) =>
-  rpc("submit_context", { p_actor: actor.id, p_claim: claimId, p_declined: body === null, p_body: body });
+/** What the saved agent run is waiting for. The saved state itself is not readable here. */
+export const pausedOn = (actor: Actor, sessionId: string) =>
+  rows<{ waiting_for: "missing_item" | "human_review" | "candidate_approval" | null; wanted: WantedItem | null } | null>(
+    actor.db.from("workflow_threads").select("waiting_for, wanted").eq("session_id", sessionId).maybeSingle(),
+  );
+
+export async function submitContext(actor: Actor, claimId: string, body: string | null) {
+  await rpc("submit_context", { p_actor: actor.id, p_claim: claimId, p_declined: body === null, p_body: body });
+  await nudgeByClaim(claimId, "missing_item", { kind: body === null ? "declined" : "explained" });
+}
 
 export interface SkillInfo {
   slug: string;

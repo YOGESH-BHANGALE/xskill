@@ -20,6 +20,8 @@ OPERATOR_NAME=
 OPERATOR_CONTACT=
 # Optional. Raises GitHub's hourly request limit. A token without any permissions is enough.
 GITHUB_TOKEN=
+# Optional. Turns the AI investigator on. Free key: https://console.groq.com/keys
+GROQ_API_KEY=
 ISSUER_NAME=Xskill
 DEMO_MODE=false
 SIGNING_PRIVATE_KEY=${key.privateKey}

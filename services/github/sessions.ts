@@ -72,6 +72,7 @@ export function classify(path: string): "source" | "test" | "config" | null {
   return "source";
 }
 
+const LETTER: Partial<Record<EventType, string>> = { test_run: "T", code_edit: "E", version_commit: "C", session_marker: "S" };
 type Draft = { at: string; type: EventType; data: Record<string, unknown> };
 const ORDER: Partial<Record<EventType, number>> = { code_edit: 0, version_commit: 1, test_run: 2 };
 
@@ -126,5 +127,10 @@ export async function fetchGitHubEvents(client: GitHubClient, login: string, ref
     drafts.unshift({ at: drafts[0]!.at, type: "session_marker", data: { marker: "start" } });
     drafts.push({ at: drafts.at(-1)!.at, type: "session_marker", data: { marker: "end" } });
   }
-  return drafts.map(({ at, type, data }, i) => ({ id: `EVT-G-${String(i + 1).padStart(3, "0")}`, seq: i + 1, type, at, ...data }));
+  // Counted per type, so an event keeps its ID when the candidate later agrees to more types.
+  const counts: Partial<Record<EventType, number>> = {};
+  return drafts.map(({ at, type, data }, i) => {
+    const n = (counts[type] = (counts[type] ?? 0) + 1);
+    return { id: `EVT-G-${LETTER[type] ?? "X"}${String(n).padStart(2, "0")}`, seq: i + 1, type, at, ...data };
+  });
 }

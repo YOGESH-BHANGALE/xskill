@@ -94,7 +94,7 @@ export const adminSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("set_org_status"), orgId: z.uuid(), status: z.enum(["pending", "verified", "suspended"]) }),
   categorySchema,
   z.object({ action: z.literal("set_source"), sourceId: z.string().max(40), enabled: z.boolean() }),
-  z.object({ action: z.literal("save_ai"), provider: z.enum(["template", "ollama", "openai-compatible", "anthropic"]), model: z.string().trim().max(80).regex(/^[\w.:/-]*$/, "Use the model name only.") }),
+  z.object({ action: z.literal("save_ai"), provider: z.enum(["auto", "template", "groq", "ollama", "openai-compatible", "anthropic"]), model: z.string().trim().max(80).regex(/^[\w.:/-]*$/, "Use the model name only.") }),
   z.object({ action: z.literal("save_platform"), defaultCardExpiryDays: z.number().int().min(1).max(730), registrationOpen: z.boolean() }),
   z.object({ action: z.literal("register_key") }),
   z.object({ action: z.literal("set_key_status"), keyId: z.string().max(64), status: z.enum(["active", "retired", "revoked"]) }),

@@ -12,7 +12,7 @@ export function AiForm({ options, provider, model }: { options: { id: string; la
   const [m, setM] = useState(model);
   const { run, pending } = useAction();
   return (
-    <form method="post" className="max-w-2xl space-y-6" onSubmit={(e) => { e.preventDefault(); void run("/api/admin", { body: { action: "save_ai", provider: p, model: p === "template" ? "" : m } }, { success: "AI provider saved" }); }}>
+    <form method="post" className="max-w-2xl space-y-6" onSubmit={(e) => { e.preventDefault(); void run("/api/admin", { body: { action: "save_ai", provider: p, model: p === "template" || p === "auto" ? "" : m } }, { success: "AI provider saved" }); }}>
       <fieldset>
         <legend className="sr-only"><T>Provider</T></legend>
         <div className="divide-y overflow-hidden rounded-lg border bg-card">
@@ -24,7 +24,7 @@ export function AiForm({ options, provider, model }: { options: { id: string; la
           ))}
         </div>
       </fieldset>
-      {p !== "template" && <div className="space-y-1.5"><Label htmlFor="model"><T>Model name</T></Label><Input id="model" value={m} onChange={(e) => setM(e.target.value)} className="font-mono" placeholder="Leave empty for the default" /></div>}
+      {p !== "template" && p !== "auto" && <div className="space-y-1.5"><Label htmlFor="model"><T>Model name</T></Label><Input id="model" value={m} onChange={(e) => setM(e.target.value)} className="font-mono" placeholder="Leave empty for the default" /></div>}
       <PendingButton type="submit" pending={pending}><T>Save</T></PendingButton>
     </form>
   );

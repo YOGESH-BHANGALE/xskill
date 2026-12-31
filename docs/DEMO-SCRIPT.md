@@ -24,17 +24,20 @@ Three demonstrations in about five minutes. All of them are on one page, `/demo`
 
 If there is time, also try **Turn the failed test into a pass** or **Delete the limitations**. The limits are signed too, so nobody can hide them.
 
-## 2. Three outcomes (90 seconds)
+## 2. Four sessions, three outcomes (90 seconds)
 
-Scroll to **Three sessions, three outcomes**.
+Scroll to **Four sessions, three outcomes**.
 
 | Tab | Say |
 |---|---|
 | **Complete evidence** (Supported) | "Test T17 failed, the code changed, and the same test passed. The claim is supported, so the candidate can approve and sign it." |
 | **Missing result** (Needs context) | "Test T21 failed and the code changed, but there is no result after the edit. Xskill withdraws the stronger wording and asks for one thing: the result of that test." |
 | **Repeated pattern** (Flagged for review) | "The same four actions repeat four times with identical timings. That is a question, not an accusation. The page gives a possible innocent explanation, and a person decides." |
+| **Copied session** (Flagged for review) | "This is the first session again, with new IDs and dates. The test durations and edit sizes are identical, so a person looks at it." |
 
 > The software never fills the gap. If the evidence is not there, the claim is not made.
+
+If there is time, sign in as Candidate A, open the session **Webhook timeout** and give consent. The claim needs context. Press **Yes, look for it**: the agent asks the source for the missing result, and the checks run again. This works once per account. Candidate B cannot show it, because that claim already has a card.
 
 ## 3. Two employers, one card (60 seconds)
 
@@ -52,10 +55,16 @@ Scroll to **Two employers, one card** and press **Ask the server as both employe
 No. It proves that the record has not changed since it was signed. Every card says so.
 
 **Can someone fake the session itself?**
-Possibly. The checks notice repeated, evenly timed or out-of-order activity and send it to a person. They cannot catch every invented session.
+Possibly. The checks notice repeated, evenly timed or out-of-order activity and send it to a person. They also notice a session whose test durations and edit sizes match an earlier one. They cannot see pasted code, because code is not collected, and an invented log without any mistake in it is accepted.
+
+**How accurate is it?**
+We do not have a real-world figure. The page `/accuracy` runs the checks on 22 hand-made cases: 11 of 12 and 8 of 10 are correct. No genuine work is flagged, and 3 of the 8 fakes are accepted. It tests the logic, not real candidates.
 
 **Does AI decide who is good?**
-No. Fixed rules decide the outcome, and people handle unclear cases. AI is optional and may only word the summary. If it adds a number, ID or result that is not in the evidence, its text is refused.
+No. Fixed rules decide the outcome, and people handle unclear cases. AI is optional. It may choose which parts of the record to look at, write a short finding, ask the candidate one question and word the summary. If it names a number or ID that is not in the evidence, its text is refused. The demonstrations on `/demo` run without AI.
+
+**Which AI model does it use?**
+None until a key is set. With a Groq key it uses `openai/gpt-oss-120b`. This has not been tested with the real model yet, only against a local stand-in server.
 
 **Is it connected to Rings?**
 No. The connection point is defined, but nothing is connected. The product says "Not connected".

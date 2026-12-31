@@ -16,7 +16,7 @@ import { T } from "@/lib/i18n/text";
 const FAQ = [
   ["Does a valid signature prove that the person did the work?", "No. It proves that the record has not changed since the issuer signed it. The evidence shows what happened in a session. It does not independently prove who was at the keyboard, and every card says so."],
   ["What does Xskill read from my session?", "Only the event types you tick on the consent form, such as test results or edit sizes. Code, file names, commit messages and error text are never stored."],
-  ["Does AI decide whether my skill is verified?", "No. Fixed rules check the evidence, and a person looks at anything the rules cannot settle. AI may help phrase the summary. Wording that mentions something outside the evidence is refused."],
+  ["Does AI decide whether my skill is verified?", "No. Fixed rules check the evidence, and a person looks at anything the rules cannot settle. AI may look through the record, ask you one question and help phrase the summary. Wording that mentions something outside the evidence is refused."],
   ["What happens if I am flagged by mistake?", "A flag is a question, not a verdict. You see the exact reason and events, you can add context, and a reviewer decides. If you disagree, a different reviewer handles your appeal."],
   ["Can an employer see my name or college?", "Not unless you grant it to that employer, field by field. You can set an end date or switch it off at any time. College is never used in search or ranking."],
   ["Which tools can Xskill read from?", "GitHub, for public repositories you own. There are also clearly labelled synthetic sessions to practise with. Rings is not connected: the connection point is ready, but no live link exists."],

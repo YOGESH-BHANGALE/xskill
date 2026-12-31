@@ -4,37 +4,46 @@
 
 ## 1. Project overview
 
-Xskill turns evidence from a work session into a signed skill card. A candidate chooses a session and gives consent. Four agents read only the permitted events, link each claim to event IDs, and check it with fixed rules. The candidate approves the wording, the server signs it, and anyone with the link can check the signature.
+Xskill turns evidence from a work session into a signed skill card. A candidate chooses a session and gives consent. Five agents read only the permitted events, link each claim to event IDs, and check it with fixed rules. The candidate approves the wording, the server signs it, and anyone with the link can check the signature.
 
 A valid signature shows that a record is unchanged since it was signed. It does not prove who did the work or that every event was honest. The product says so on each card.
 
 | Area | Path | What it does |
 |---|---|---|
 | Public | `/`, `/demo`, `/verify` | Explains the product, runs the live demonstrations, checks cards |
+| Public | `/accuracy` | Runs the checks on 22 hand-made cases and shows what they get wrong |
 | Candidate | `/dashboard` | Sessions, consent, evidence, claims, cards, sharing, reviews, privacy centre |
 | Employer | `/employer` | Skill search, verification, comparison, access requests |
 | Reviewer | `/reviewer` | Flagged claims, decisions, appeals |
 | Administrator | `/admin` | Users, organisations, signing keys, AI provider, audit log |
 
-The four agents are in `agents/`:
+The five agents are in `agents/`. They run in this order as one LangGraph workflow, on events that were already cleaned: duplicates and private values are removed first.
 
-1. **Evidence**: removes duplicates, strips private values and puts events in order.
-2. **Skill**: links events to possible skills and drafts wording.
-3. **Authenticity**: reports unusual patterns with an innocent explanation. It never accuses anyone.
-4. **Validation**: applies fixed rules. The outcome is supported, needs context, or flagged for a person.
+1. **Evidence**: links events to possible claims and names what is missing.
+2. **Authenticity**: reports unusual patterns, including copied sessions, with an innocent explanation. It never accuses anyone.
+3. **Investigator**: with an AI model on, chooses which views of the record to open, in at most three model calls. It writes a short finding and, if something is missing or unusual, one question in English and Marathi. Without a model, fixed text is used.
+4. **Skill**: words the claims.
+5. **Validation**: applies fixed rules. The outcome is supported, needs context, or flagged for a person.
 
-AI may only word summaries. It cannot add evidence, choose an outcome or sign. If it fails or names an event or test that is not in the evidence, fixed wording is used.
+The workflow then pauses until a person acts: the candidate about a missing item, a reviewer, or the candidate approving the card. One checkpoint per session is saved in the database, and the workflow resumes from it later.
+
+If an item is missing, the candidate can let the agent ask the source for it (`POST /api/claims/[id]/follow-up`). The wider consent is stored first, anything else that arrives is dropped, and the checks run again. The candidate cannot type in a result.
+
+AI may look through the cleaned record, ask that one question and word summaries. It cannot add evidence, change an outcome or sign. If it fails, or names an event or test that is not in the evidence, fixed wording is used.
 
 ### Limits to know about
 
 - **Rings is not connected.** Its adapter is a defined interface that reports itself as unavailable.
+- **An invented log without any mistake in it is accepted.** On `/accuracy`, 11 of 12 and 8 of 10 cases are correct. No genuine work is flagged, but 3 of the 8 fakes are accepted. The cases were written by the people who wrote the rules, so this is a check of the logic, not real-world accuracy.
+- **Copy detection compares measurements only:** test durations and edit sizes. It does not detect pasted code, because code is not collected.
+- **Groq has not been tested with a real model yet,** only against a local stand-in server.
 - **GitHub sessions cover one kind of work:** an automated check that failed and later passed. See below.
 - **The privacy policy and terms are drafts.** Someone qualified has to review them before the site opens to the public.
 - The local authentication service is a small emulator for development. A deployment uses Supabase Auth.
 
 ### Where sessions come from
 
-**Synthetic demo.** Three invented sessions, labelled as synthetic everywhere. They run through the same checks as real ones.
+**Synthetic demo.** Four invented sessions, labelled as synthetic everywhere. They run through the same checks as real ones. The fourth, "Checkout order fix", is a copy of the first under new IDs and dates, and is flagged. Demo sessions are compared only with each other, never with real ones.
 
 **GitHub.** Reads GitHub Actions runs in public, non-fork repositories that the candidate owns. It looks for a workflow that failed on a branch and passed on the same branch after new commits. The same commit passing on a second try does not count.
 
@@ -59,7 +68,7 @@ Every page gets a Content Security Policy with a fresh nonce, so only scripts se
 
 ## 2. Technology stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Lucide, React Hook Form, Zod, Recharts, Framer Motion. Supabase for PostgreSQL, Auth and row level security. Node.js `crypto` for SHA-256 and Ed25519, and `canonicalize` for RFC 8785. Vitest, Playwright and axe for tests.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Lucide, React Hook Form, Zod, Recharts, Framer Motion. LangGraph (JavaScript, `@langchain/langgraph`) for the agent workflow. Supabase for PostgreSQL, Auth and row level security. Node.js `crypto` for SHA-256 and Ed25519, and `canonicalize` for RFC 8785. Vitest, Playwright and axe for tests.
 
 ## 3. Prerequisites
 
@@ -112,9 +121,12 @@ npm run dev           # terminal 2, then open http://localhost:3000
 | `OPERATOR_NAME`, `OPERATOR_CONTACT` | Before going public | Shown on the privacy policy and terms |
 | `GITHUB_TOKEN` | Advised, secret | Raises GitHub's limit from 60 to 5,000 requests an hour. Reads public data only |
 | `GITHUB_API_URL` | No | GitHub address. Changed only by the tests |
+| `GROQ_API_KEY` | No, secret | Groq. With the default AI setting, adding this key turns AI on |
 | `OLLAMA_BASE_URL` | No | Ollama server |
 | `OPENAI_COMPATIBLE_BASE_URL`, `OPENAI_COMPATIBLE_API_KEY` | No | Any service with that interface |
 | `ANTHROPIC_API_KEY` | No | Anthropic |
+
+An administrator picks the AI provider under Admin, AI providers. The default is `auto`: it uses Groq when `GROQ_API_KEY` exists, with the model `openai/gpt-oss-120b`, and standard wording otherwise. When a provider is on, cleaned events from the session are sent to it.
 
 ## 7. Database setup
 
@@ -125,6 +137,7 @@ The migrations in `supabase/migrations` run in order:
 3. Functions for every write
 4. Skill categories, sources and default settings
 5. Connected accounts and the GitHub source
+6. Paused workflows, the search for copied sessions, and the `auto` AI setting. It changes the AI setting to `auto`, unless an administrator chose one
 
 `npm run db:local` applies the ones the local database does not have yet and keeps its data. After changing a migration that was already applied, run `npm run db:local:reset`, which **erases local data**. For a hosted project:
 
@@ -158,7 +171,7 @@ Password reset emails are not sent locally. Read the link at `http://127.0.0.1:5
 
 ```
 app/         Pages and API routes
-agents/      The evidence workflow, plain functions without I/O
+agents/      The five agents and their workflow. No database access
 services/    Business logic, called by pages and API routes
 lib/         Authentication, cryptography, validation, translation
 components/  Interface
@@ -170,13 +183,13 @@ tests/       Unit, integration and browser tests
 ## 10. Testing
 
 ```bash
-npm test                   # agents, cryptography, rules
+npm test                   # agents, workflow, accuracy cases, cryptography, rules
 npm run test:integration   # services and row level security on a real database
 npx playwright install chromium   # once
 npm run test:e2e           # user journeys, access control, language, accessibility
 ```
 
-Integration and browser tests start their own empty databases on separate ports, so they do not touch development data and can run at the same time. The browser tests make a production build first. GitHub is replaced by a local stand-in (`tests/helpers/fake-github.mjs`), so no test contacts the real service.
+Integration and browser tests start their own empty databases on separate ports, so they do not touch development data and can run at the same time. The browser tests make a production build first. GitHub is replaced by a local stand-in (`tests/helpers/fake-github.mjs`), and Groq by a small server inside its unit test, so no test contacts the real services.
 
 The crawl opens every page in every role and reports errors, dead links and overflow:
 
@@ -194,7 +207,7 @@ In PowerShell, write the last one as `$env:CRAWL_LOCALE="mr"; node scripts/crawl
 
 1. **Create the Supabase project** and choose its database password.
 2. **Create the settings file:** `npm run deploy:prepare`. It writes `.env.deploy` with a new signing key and share-link secret, and never replaces an existing file. Git ignores it. Keep a copy in a password manager: a lost signing key cannot be recovered.
-3. **Fill in the empty values** in `.env.deploy`. The Supabase address and keys are in the project's API settings. `NEXT_PUBLIC_SITE_URL` is the address the site will have, with `https://` and no slash at the end. `GITHUB_TOKEN` is optional: it raises GitHub's hourly request limit, and a token without any permissions is enough.
+3. **Fill in the empty values** in `.env.deploy`. The Supabase address and keys are in the project's API settings. `NEXT_PUBLIC_SITE_URL` is the address the site will have, with `https://` and no slash at the end. `GITHUB_TOKEN` is optional: it raises GitHub's hourly request limit, and a token without any permissions is enough. `GROQ_API_KEY` is optional too and turns AI on.
 4. **Apply the migrations** (section 7).
 5. **Set up sign-in** in Supabase: addresses, password length, email confirmation and SMTP (section 5).
 6. **Check and register the key:** `npm run deploy:check`. It checks the settings, the migrations and that private tables are closed to visitors, then registers the public half of the signing key. Fix anything marked `FAIL` and run it again.
@@ -224,7 +237,7 @@ There are no shared passwords in this repository. With `DEMO_MODE=true`, the sig
 | Reviewer 1 and 2 | `reviewer.one@`, `reviewer.two@xskill.example` | Decision, then appeal to a different person |
 | Administrator | `admin.demo@xskill.example` | Users, keys and audit log |
 
-`/demo` has three demonstrations that need no account: change one field of a signed record and see the check fail, compare the three outcomes, and ask the server for one identity as two employers. [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md) is a five-minute script for presenting them.
+`/demo` has three demonstrations that need no account: change one field of a signed record and see the check fail, compare three outcomes across four sessions, and ask the server for one identity as two employers. [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md) is a five-minute script for presenting them.
 
 ## 13. Licence
 

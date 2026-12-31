@@ -6,7 +6,7 @@ export const STEPS: { icon: LucideIcon; who: "Candidate" | "Xskill" | "Recruiter
   { icon: FolderOpen, who: "Candidate", title: "Selects a work session", body: "Only titles and times are listed at this point. No events have been read." },
   { icon: SlidersHorizontal, who: "Candidate", title: "Gives consent and picks a purpose", body: "The candidate chooses which event types may be read. Declining means nothing is collected." },
   { icon: ScanLine, who: "Xskill", title: "Reads the agreed events", body: "Names, file paths, messages and code are dropped. Repeated events are removed. IDs and order are kept." },
-  { icon: Sparkles, who: "Xskill", title: "Drafts skill claims", body: "Each claim points to event IDs. AI may help with the wording, in English and Marathi, and cannot add evidence." },
+  { icon: Sparkles, who: "Xskill", title: "Drafts skill claims", body: "Each claim points to event IDs. AI may ask one question and help with the wording, in English and Marathi. It cannot add evidence." },
   { icon: ListChecks, who: "Xskill", title: "Checks every claim", body: "Fixed rules decide: supported, needs context, or flagged for a person to review." },
   { icon: ClipboardCheck, who: "Candidate", title: "Reviews and approves", body: "The candidate sees the wording, evidence and limitations, and can reject the draft or ask for a correction." },
   { icon: FileSignature, who: "Xskill", title: "Signs the card", body: "The approved record is canonicalised, hashed with SHA-256 and signed with Ed25519. That version can never be edited." },

@@ -1,11 +1,14 @@
 import type { AuthenticityFlag, SessionEvent } from "./types";
 
+/** Builds and linters often run by themselves. They support no claim, so their rhythm says nothing. */
+const byHand = (events: SessionEvent[]) => events.filter((e) => e.type !== "idle" && e.type !== "session_marker" && e.type !== "command_run");
+
 type Check = (events: SessionEvent[]) => AuthenticityFlag | null;
 const NEXT_STEP = "A human reviewer looks at the listed events and any context you add.";
 
 /** The same block of actions, with identical measurements, three or more times in a row. */
 const replayedBlock: Check = (events) => {
-  const active = events.filter((e) => e.type !== "idle" && e.type !== "session_marker");
+  const active = byHand(events);
   for (let size = 2; size <= Math.floor(active.length / 3); size++) {
     for (let start = 0; start + size * 3 <= active.length; start++) {
       const same = (n: number) =>
@@ -31,7 +34,7 @@ const replayedBlock: Check = (events) => {
 
 /** People do not work to a metronome. Seven or more gaps that hardly vary are unusual. */
 const uniformTiming: Check = (events) => {
-  const active = events.filter((e) => e.type !== "idle" && e.type !== "session_marker");
+  const active = byHand(events);
   const gaps = active.slice(1).map((e, i) => Date.parse(e.occurredAt) - Date.parse(active[i]!.occurredAt));
   if (gaps.length < 7) return null;
   const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
@@ -45,6 +48,32 @@ const uniformTiming: Check = (events) => {
     confidence: "medium",
     uncertainty: "Regular spacing is unusual for manual work but does not rule it out.",
     innocentExplanation: "The recording tool may batch events and stamp them at a fixed interval.",
+    nextStep: NEXT_STEP,
+  };
+};
+
+/** The same steps at the same pace on different tests, one straight after the other. */
+const repeatedAcrossTasks: Check = (events) => {
+  const blocks: SessionEvent[][] = [];
+  let block: SessionEvent[] = [];
+  for (const e of byHand(events)) {
+    block.push(e);
+    if (e.type === "test_run" && e.data.result === "pass") {
+      blocks.push(block);
+      block = [];
+    }
+  }
+  const shape = (b: SessionEvent[]) => b.map((e, i) => [e.type, e.data.result ?? e.data.target ?? "", i === 0 ? 0 : Math.round((Date.parse(e.occurredAt) - Date.parse(b[i - 1]!.occurredAt)) / 1000)].join(":")).join(" ");
+  const test = (b: SessionEvent[]) => b.at(-1)!.data.testId;
+  const run = blocks.filter((b, i) => b.length >= 3 && blocks.some((o, j) => j !== i && test(o) !== test(b) && shape(o) === shape(b)));
+  if (run.length < 2) return null;
+  return {
+    code: "repeated_across_tasks",
+    reason: `The same steps, with the same seconds between them, appear for ${new Set(run.map(test)).size} different tests.`,
+    eventRefs: run.flat().map((e) => e.eventId),
+    confidence: "medium",
+    uncertainty: "Shows an identical pace, not what caused it.",
+    innocentExplanation: "A script that runs several checks in turn can record this.",
     nextStep: NEXT_STEP,
   };
 };
@@ -80,7 +109,7 @@ const paddedActivity: Check = (events) => {
   };
 };
 
-const CHECKS: Check[] = [replayedBlock, uniformTiming, inconsistentOrder, paddedActivity];
+const CHECKS: Check[] = [replayedBlock, uniformTiming, repeatedAcrossTasks, inconsistentOrder, paddedActivity];
 
 /**
  * Authenticity Agent. Raises questions, never verdicts. A flag routes the claim

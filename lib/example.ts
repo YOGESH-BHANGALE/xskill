@@ -1,7 +1,7 @@
 import "server-only";
 import { generateKeyPairSync } from "node:crypto";
 import { cache } from "react";
-import { localEngine } from "@/agents/workflow";
+import { runWorkflow } from "@/agents/workflow";
 import { getSigner } from "@/lib/crypto/issuer";
 import { LocalSigner, signPayload, verifySignedRecord, type SignatureCheck, type SignedRecord, type Signer } from "@/lib/crypto/signing";
 import { env } from "@/lib/env";
@@ -17,7 +17,7 @@ export interface ExampleCard {
 
 async function build(signer: Signer, issuer: string) {
   const { events, task } = SCENARIOS["demo-genuine"]!;
-  const { claims, events: kept } = await localEngine.run({ rawEvents: events, task, consentedTypes: EVENT_TYPES, provider: null });
+  const { claims, events: kept } = await runWorkflow({ rawEvents: events, task, consentedTypes: EVENT_TYPES, provider: null });
   const claim = claims[0]!;
   const byId = new Map(kept.map((e) => [e.eventId, e]));
   const payload = buildPayload({

@@ -8,6 +8,7 @@ import { conflict, notFound, rows } from "@/lib/errors";
 import { hashShareToken, shareToken } from "@/lib/security/share-token";
 import { rpc } from "@/lib/supabase/server";
 import { getClaim } from "@/services/evidence/queries";
+import { nudgeByClaim } from "@/services/workflow/threads";
 import type { CardContent, CardPayload } from "@/types/domain";
 import { buildContent, buildPayload } from "./content";
 
@@ -71,8 +72,12 @@ export async function createCard(actor: Actor, claimId: string, expiresInDays: n
   return rpc<string>("create_card", { p_actor: actor.id, p_claim: claimId, p_content: buildContent(claim), p_expires: daysFromNow(expiresInDays) });
 }
 
-export const approveVersion = (actor: Actor, cardId: string, version: number, approve: boolean) =>
-  rpc("approve_version", { p_actor: actor.id, p_card: cardId, p_version: version, p_approve: approve });
+export async function approveVersion(actor: Actor, cardId: string, version: number, approve: boolean) {
+  await rpc("approve_version", { p_actor: actor.id, p_card: cardId, p_version: version, p_approve: approve });
+  if (!approve) return;
+  const { claim_id } = await rows<{ claim_id: string | null }>(actor.db.from("skill_cards").select("claim_id").eq("id", cardId).single());
+  if (claim_id) await nudgeByClaim(claim_id, "candidate_approval", { kind: "approved" });
+}
 
 /** Builds, canonicalises, hashes and signs the approved version, then stores it in one transaction. */
 export async function signVersion(actor: Actor, cardId: string, version: number) {

@@ -13,11 +13,12 @@ import { AppError } from "@/lib/errors";
 import { formatDateTime, formatDuration, humanise, plural } from "@/lib/format";
 import { translator } from "@/lib/i18n/dictionaries";
 import { readSetting } from "@/services/ai/settings";
-import { claimsForSession, eventsForSession, latestRun } from "@/services/evidence/queries";
+import { claimsForSession, eventsForSession, latestRun, pausedOn } from "@/services/evidence/queries";
 import { listCandidateCases } from "@/services/reviews/service";
 import { getSession } from "@/services/sessions/service";
 import { T } from "@/lib/i18n/text";
 
+const WAITING = { missing_item: "The agent is paused until you answer.", human_review: "The agent is paused until a reviewer decides.", candidate_approval: "The agent is paused until you approve a card.", done: "The agent has finished." };
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
 
 export default async function SessionPage({ params }: PageProps<"/dashboard/sessions/[id]">) {
@@ -27,9 +28,11 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
   if (!isUuid(id)) notFound();
   const session = await getSession(actor, id).catch((e) => (e instanceof AppError && e.status === 404 ? notFound() : Promise.reject(e)));
   const done = session.status === "processed";
-  const [claims, events, run, cases, platform] = done
-    ? await Promise.all([claimsForSession(actor, id), eventsForSession(actor, id), latestRun(actor, id), listCandidateCases(actor), readSetting("platform", { defaultCardExpiryDays: 365 })])
-    : [[], [], null, [], { defaultCardExpiryDays: 365 }];
+  const [claims, events, run, cases, platform, paused] = done
+    ? await Promise.all([claimsForSession(actor, id), eventsForSession(actor, id), latestRun(actor, id), listCandidateCases(actor), readSetting("platform", { defaultCardExpiryDays: 365 }), pausedOn(actor, id)])
+    : [[], [], null, [], { defaultCardExpiryDays: 365 }, null];
+  const asked = run?.steps.find((s) => s.agent === "investigator");
+  const question = asked?.question ? { text: asked.question[actor.locale === "mr" ? "mr" : "en"], lang: actor.locale === "mr" ? "mr" : "en" } : null;
   const links = new Map<string, TimelineLink[]>();
   for (const c of claims) for (const l of c.claim_evidence_links) links.set(l.session_events.id, [...(links.get(l.session_events.id) ?? []), { title: c.title, result: l.validation_result }]);
   const RANK = { supported: 0, needs_context: 1, flagged: 2, rejected: 3 };
@@ -57,7 +60,7 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
               <p className="mt-1 text-muted-foreground"><T>{found > 0 ? "Choose one and make your card." : "See below what is missing."}</T></p>
             </div>
           )}
-          {ordered.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} caseId={cases.find((k) => k.claim_id === c.id)?.id} />)}
+          {ordered.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} caseId={cases.find((k) => k.claim_id === c.id)?.id} question={question} canLookUp={paused?.waiting_for === "missing_item" && !!paused.wanted} />)}
           <div className="space-y-3">
           <More title="Everything that was read" hint="Each event in order, and the skill it supports."><EvidenceTimeline events={events} links={links} t={t} /></More>
           <More title="What was collected and how it was checked" hint="Consent, what was dropped, and each checking step.">
@@ -76,8 +79,9 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
               <Panel title="How it was processed">
                 {run && (
                   <>
-                    <ol className="space-y-3 text-sm">{run.steps.map((s) => <li key={s.agent} className="flex justify-between gap-4"><span><span className="font-medium text-ink"><T>{`${humanise(s.agent)} agent`}</T></span><span className="block text-muted-foreground"><T>{s.summary}</T></span></span><span className="shrink-0 font-mono text-xs text-muted-foreground">{s.ms} ms</span></li>)}</ol>
-                    <p className="mt-4 border-t pt-4 text-sm text-muted-foreground"><T>{run.text_provider === "template" ? "Summaries use standard wording. No AI model was involved." : `Summaries were worded by ${run.text_model} through ${run.text_provider}. Checks and outcomes do not use AI.`}</T></p>
+                    <ol className="space-y-3 text-sm">{run.steps.map((s) => <li key={s.agent} className="flex justify-between gap-4"><span><span className="font-medium text-ink"><T>{`${humanise(s.agent)} agent`}</T></span><span className="block text-muted-foreground"><T>{s.summary}</T></span>{s.finding && <span lang="en" data-no-translate className="mt-1 block border-l-2 pl-3 text-ink">{s.finding}</span>}</span><span className="shrink-0 font-mono text-xs text-muted-foreground">{s.ms} ms</span></li>)}</ol>
+                    <p className="mt-4 border-t pt-4 text-sm text-muted-foreground"><T>{run.text_provider === "template" ? "Summaries use standard wording. No AI model was involved." : `${run.text_model} was asked for help with questions and wording, through ${run.text_provider}. Checks and outcomes do not use AI.`}</T></p>
+                    {paused && <p className="mt-3 text-sm font-medium text-ink"><T>{WAITING[paused.waiting_for ?? "done"]}</T></p>}
                   </>
                 )}
               </Panel>

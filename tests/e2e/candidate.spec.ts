@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createLink, newCandidate, newPerson, signMainCard } from "./helpers";
+import { createLink, expectAccessible, newCandidate, newPerson, processSession, signMainCard } from "./helpers";
 
 test("candidate goes from registration to a verified shared card, then revokes it", async ({ browser }) => {
   const { page, name, email } = await newCandidate(browser);
@@ -60,4 +60,27 @@ test("the dashboard and summaries switch to Marathi while IDs stay the same", as
   await expect(page.getByText("EVT-A-010").first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole("link", { name: "माझे काम" }).first()).toBeVisible();
+});
+
+test("the paused agent fetches one missing result and the claim becomes supported", async ({ browser }) => {
+  const { page } = await newCandidate(browser);
+  await processSession(page, /Webhook timeout/);
+  const claim = page.getByRole("article", { name: "API Debugging and Error Handling" });
+  await expect(claim.getByText("The result of test T21 after edit EVT-B-006")).toBeVisible();
+  await expectAccessible(page);
+  await claim.getByRole("button", { name: "Yes, look for it" }).click();
+  await expect(claim.getByText("Supported").first()).toBeVisible({ timeout: 20_000 });
+  await expect(claim.getByRole("button", { name: "Yes, look for it" })).toHaveCount(0);
+  await page.getByText("What was collected and how it was checked").click();
+  await expect(page.getByText("The agent is paused until you approve a card.")).toBeVisible();
+});
+
+test("the accuracy page shows the misses as well", async ({ browser }) => {
+  const { page } = await newPerson(browser);
+  await page.goto("/accuracy");
+  await expect(page.getByText("11 of 12")).toBeVisible();
+  await expect(page.getByText("8 of 10")).toBeVisible();
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 390, height: 844 }); // the tables scroll sideways here
+  await expectAccessible(page);
 });

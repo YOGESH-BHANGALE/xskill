@@ -31,9 +31,23 @@ The definitions are in `supabase/migrations`. This page explains how they fit to
 | `candidate_sessions` | Title, times, status, agreed event types | Owner |
 | `session_consents` | Every consent and refusal, with purpose and notice version | Owner |
 | `session_events` | Cleaned events: type, time, counts, result. No code, messages or arguments | Owner. Assigned reviewer and permitted employers for linked events |
-| `workflow_runs` | Steps and provider of each run | Owner |
+| `workflow_runs` | Steps and provider of each run, with the investigator's finding and question | Owner |
+| `workflow_threads` | One saved LangGraph checkpoint per session: what it waits for, the item the source could be asked for, the state and a revision number | Owner, except the state and revision, which only the server reads |
 
 A refused consent writes a consent row and no events.
+
+### Paused workflows and copies
+
+A checkpoint holds only cleaned events that are also in `session_events`. It is replaced at each step and deleted with the session. Only `service_role` may run these functions:
+
+| Function | What it does |
+|---|---|
+| `save_workflow_thread` | Saves the checkpoint. A resumed workflow is saved only if the revision is unchanged, so two answers cannot overwrite each other |
+| `find_similar_session` | Finds the earlier session that shares the most measurements. Returns the matching fingerprints and whether it belongs to the same person, never whose it is. Demo sessions are left out |
+| `store_run` | Stores a result and its checkpoint together, or neither |
+| `store_workflow_result` | Stores the events, claims and flags of a run. Replaced in migration 6, so that a second run can add the missing item. It refuses to change an event that a current claim uses, and keeps the evidence of reviewed claims |
+
+A session is flagged as a copy when at least three measured events, two of them test runs, and at least 80% of all of them match. The session whose owner gave permission first counts as the original. This compares test durations and edit sizes. Pasted code is not detected, because code is not collected.
 
 ### Connected accounts
 
@@ -99,4 +113,4 @@ A person with full control of the database could switch these triggers off. The 
 3. SHA-256 gives `payload_hash`.
 4. Ed25519 signs the text from step 2 with the server's private key.
 
-A check repeats steps 2 and 3, compares the hash, verifies the signature with the registered public key, then looks at expiry and revocation.
+A check repeats steps 2 and 3, compares the hash, verifies the signature with the registered public key, then looks at expiry and revocation. If the key or the card's status cannot be read, the page shows "Check incomplete", never a pass.

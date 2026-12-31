@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { localEngine } from "@/agents/workflow";
+import { runWorkflow } from "@/agents/workflow";
 import { EvidenceTrack } from "@/components/cards/evidence-track";
 import { Completeness } from "@/components/evidence/completeness";
 import { FlagList, toFlagRow } from "@/components/evidence/flag-list";
@@ -16,13 +16,13 @@ import { isDemoMode } from "@/lib/env";
 import { translator } from "@/lib/i18n/dictionaries";
 import { visitorLocale } from "@/lib/i18n/server";
 import { DEMO_ACCOUNTS, type DemoKey } from "@/services/demo-accounts";
-import { SCENARIOS } from "@/services/sessions/adapters/synthetic";
+import { SCENARIOS, syntheticAdapter } from "@/services/sessions/adapters/synthetic";
 import { EVENT_TYPES, type CardEvidence } from "@/types/domain";
 import { T } from "@/lib/i18n/text";
 
 export const metadata: Metadata = { title: "Live demo", description: "Change a signed card and watch verification fail. Compare three outcomes. See what each employer can see." };
 
-const CASES = [{ ref: "demo-genuine", tab: "Complete evidence" }, { ref: "demo-missing", tab: "Missing result" }, { ref: "demo-suspicious", tab: "Repeated pattern" }];
+const CASES = [{ ref: "demo-genuine", tab: "Complete evidence" }, { ref: "demo-missing", tab: "Missing result" }, { ref: "demo-suspicious", tab: "Repeated pattern" }, { ref: "demo-copied", tab: "Copied session" }];
 
 export default async function DemoPage() {
   await connection();
@@ -32,7 +32,7 @@ export default async function DemoPage() {
     getDemoRecord(),
     Promise.all(CASES.map(async (c) => {
       const s = SCENARIOS[c.ref]!;
-      const { claims, events } = await localEngine.run({ rawEvents: s.events, task: s.task, consentedTypes: EVENT_TYPES, provider: null });
+      const { claims, events } = await runWorkflow({ rawEvents: s.events, task: s.task, consentedTypes: EVENT_TYPES, provider: null, findCopy: async (e) => syntheticAdapter.findCopy!(c.ref, e) });
       const claim = claims[0]!;
       const byId = new Map(events.map((e) => [e.eventId, e]));
       const evidence = claim.evidence.map((r): CardEvidence => { const e = byId.get(r.eventId)!; return { eventId: e.eventId, seq: e.seq, type: e.type, role: r.role, occurredAt: e.occurredAt, testId: e.data.testId, result: e.data.result }; });
@@ -45,7 +45,7 @@ export default async function DemoPage() {
         <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-white">{[["#tamper", "Change a signed card"], ["#outcomes", "Three outcomes"], ["#privacy", "Two employers, one card"]].map(([href, label]) => <a key={href} href={href} className="underline decoration-[#2fb984] decoration-2 underline-offset-8 hover:text-white/80"><T>{label}</T></a>)}</nav>
       </PageHero>
       <Section id="tamper" title="Change a signed card" lead="This record is signed. Edit any part of it and the server checks it again."><TamperLab record={record} /></Section>
-      <Section id="outcomes" tone="soft" title="Three sessions, three outcomes" lead="Each result below was produced by running the workflow when this page loaded.">
+      <Section id="outcomes" tone="soft" title="Four sessions, three outcomes" lead="Each result below was produced by running the workflow when this page loaded.">
         <Tabs defaultValue={CASES[0]!.ref}>
           <TabsList className="h-auto flex-wrap">{results.map((r) => <TabsTrigger key={r.ref} value={r.ref} className="px-4 py-2"><T>{r.tab}</T></TabsTrigger>)}</TabsList>
           {results.map((r) => (

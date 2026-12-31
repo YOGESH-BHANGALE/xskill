@@ -5,7 +5,7 @@ import { normaliseEvents } from "@/agents/normalise";
 import { rejectReason, runSkillAgent } from "@/agents/skill-agent";
 import type { RawSessionEvent } from "@/agents/types";
 import { templateFor } from "@/agents/vocabulary";
-import { localEngine } from "@/agents/workflow";
+import { runWorkflow } from "@/agents/workflow";
 import type { TextProvider } from "@/services/ai/provider";
 import { buildContent, buildPayload } from "@/services/cards/content";
 import { ringsAdapter } from "@/services/sessions/adapters/rings";
@@ -14,7 +14,7 @@ import { EVENT_TYPES } from "@/types/domain";
 
 const raw = (over: Partial<RawSessionEvent>): RawSessionEvent => ({ id: "E1", seq: 1, type: "test_run", at: "2026-01-01T00:00:00Z", testId: "T1", result: "pass", ...over });
 const run = (ref: string, types: readonly (typeof EVENT_TYPES)[number][] = EVENT_TYPES, provider: TextProvider | null = null) =>
-  localEngine.run({ rawEvents: SCENARIOS[ref]!.events, task: SCENARIOS[ref]!.task, consentedTypes: types, provider });
+  runWorkflow({ rawEvents: SCENARIOS[ref]!.events, task: SCENARIOS[ref]!.task, consentedTypes: types, provider });
 const A = () => normaliseEvents(SCENARIOS["demo-genuine"]!.events, EVENT_TYPES).events;
 const taskA = SCENARIOS["demo-genuine"]!.task;
 
@@ -96,7 +96,7 @@ describe("the three outcomes", () => {
   });
   it("Case A becomes needs context when only its passing run is removed", async () => {
     const s = SCENARIOS["demo-genuine"]!;
-    const r = await localEngine.run({ rawEvents: s.events.filter((e) => e.result !== "pass"), task: s.task, consentedTypes: EVENT_TYPES, provider: null });
+    const r = await runWorkflow({ rawEvents: s.events.filter((e) => e.result !== "pass"), task: s.task, consentedTypes: EVENT_TYPES, provider: null });
     expect(r.claims.map((c) => c.outcome)).toEqual(["needs_context"]);
   });
   it("Case C, repeated pattern: flagged for a person, never rejected", async () => {

@@ -1,7 +1,8 @@
 import "server-only";
 import type { Actor } from "@/lib/auth/session";
 import { notFound, rows } from "@/lib/errors";
-import { rpc } from "@/lib/supabase/server";
+import { rpc, serviceClient } from "@/lib/supabase/server";
+import { nudgeByClaim } from "@/services/workflow/threads";
 
 export type CaseStatus = "open" | "awaiting_context" | "decided" | "appealed" | "closed";
 export interface DecisionRow {
@@ -54,8 +55,11 @@ export async function getCase(actor: Actor, id: string): Promise<CaseDetail> {
   return ordered(c);
 }
 export const claimCase = (actor: Actor, id: string) => rpc("claim_case", { p_actor: actor.id, p_case: id });
-export const recordDecision = (actor: Actor, id: string, d: { decision: DecisionRow["decision"]; reason: string; correctedText: string; correctedTextMr: string }) =>
-  rpc("record_decision", { p_actor: actor.id, p_case: id, p_decision: d.decision, p_reason: d.reason, p_corrected: d.correctedText || null, p_corrected_mr: d.correctedTextMr || null });
+export async function recordDecision(actor: Actor, id: string, d: { decision: DecisionRow["decision"]; reason: string; correctedText: string; correctedTextMr: string }) {
+  await rpc("record_decision", { p_actor: actor.id, p_case: id, p_decision: d.decision, p_reason: d.reason, p_corrected: d.correctedText || null, p_corrected_mr: d.correctedTextMr || null });
+  const { claim_id } = await rows<{ claim_id: string }>(serviceClient().from("review_cases").select("claim_id").eq("id", id).single());
+  await nudgeByClaim(claim_id, "human_review", { kind: "decision", decision: d.decision });
+}
 export const submitAppeal = (actor: Actor, id: string, reason: string) => rpc("submit_appeal", { p_actor: actor.id, p_case: id, p_reason: reason });
 export async function listOwnDecisions(actor: Actor, page: number, size: number) {
   const r = await actor.db.from("reviewer_decisions").select("*, review_cases(id)", { count: "exact" }).eq("reviewer_id", actor.id).order("created_at", { ascending: false }).range((page - 1) * size, page * size - 1);

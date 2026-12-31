@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { localEngine } from "@/agents/workflow";
+import { runWorkflow } from "@/agents/workflow";
 import { GitHubClient } from "@/services/github/client";
 import { CHECK_ID, classify, fetchGitHubEvents, findChains, listGitHubSessions, LOGIN } from "@/services/github/sessions";
 import { EVENT_TYPES } from "@/types/domain";
@@ -32,14 +32,14 @@ describe("GitHub sessions", () => {
   });
   it("supports the claim when a change turned the check from failing to passing", async () => {
     const rawEvents = await fetchGitHubEvents(client, "octo-dev", REF, EVENT_TYPES);
-    const { claims } = await localEngine.run({ rawEvents, task, consentedTypes: EVENT_TYPES, provider: null });
+    const { claims } = await runWorkflow({ rawEvents, task, consentedTypes: EVENT_TYPES, provider: null });
     // One claim only: a test file changed too, but a whole check passing does not show that test mattered.
     expect(claims).toHaveLength(1);
     expect(claims[0]).toMatchObject({ title: "Resolving a Failing Check", outcome: "supported" });
   });
   it("asks for context when edits were not shared", async () => {
     const rawEvents = await fetchGitHubEvents(client, "octo-dev", REF, ["test_run"]);
-    const { claims } = await localEngine.run({ rawEvents, task, consentedTypes: ["test_run"], provider: null });
+    const { claims } = await runWorkflow({ rawEvents, task, consentedTypes: ["test_run"], provider: null });
     expect(claims[0]!.outcome).toBe("needs_context");
   });
   it("returns nothing for another person's repository or a made-up reference", async () => {
@@ -49,7 +49,7 @@ describe("GitHub sessions", () => {
   });
   it("needs context when only a test file changed after the failure", async () => {
     const rawEvents = (await fetchGitHubEvents(client, "octo-dev", REF, EVENT_TYPES)).map((e) => (e.type === "code_edit" ? { ...e, target: "test" } : e));
-    const { claims } = await localEngine.run({ rawEvents, task, consentedTypes: EVENT_TYPES, provider: null });
+    const { claims } = await runWorkflow({ rawEvents, task, consentedTypes: EVENT_TYPES, provider: null });
     expect(claims.map((c) => c.outcome)).toEqual(["needs_context"]); // changing the test is not evidence of fixing the code
   });
   it("reports a rate limit plainly", async () => {

@@ -13,6 +13,8 @@ export type EventData = Partial<{
   testId: string;
   result: "pass" | "fail";
   durationMs: number;
+  /** Hash of the test itself, if the source sends one. A changed test is not the same test. */
+  definition: string;
   target: "source" | "test" | "config";
   linesAdded: number;
   linesRemoved: number;
@@ -55,12 +57,19 @@ export interface EvidenceRef {
   role: EvidenceRole;
 }
 
+/** The one thing the source could be asked for. */
+export interface WantedItem {
+  type: EventType;
+  testId: string;
+}
+
 export interface ClaimCandidate {
   key: "primary" | "testing" | "investigation";
   targetTestId: string | null;
   evidence: EvidenceRef[];
   /** Human-readable descriptions of evidence the claim needs and does not have. */
   missing: string[];
+  wanted: WantedItem | null;
 }
 
 export interface EvidenceReport {
@@ -109,10 +118,21 @@ export interface ProcessedClaim {
   flags: AuthenticityFlag[];
 }
 
+export interface Investigation {
+  source: "ai" | "rules";
+  /** The views of the record the model chose to open, in order. */
+  looked: string[];
+  finding: string | null;
+  question: { en: string; mr: string } | null;
+  note?: string;
+}
+
 export interface WorkflowStep {
-  agent: "evidence" | "skill" | "authenticity" | "validation";
+  agent: "evidence" | "authenticity" | "investigator" | "skill" | "validation";
   summary: string;
   ms: number;
+  finding?: string | null;
+  question?: { en: string; mr: string } | null;
 }
 
 export interface WorkflowResult {

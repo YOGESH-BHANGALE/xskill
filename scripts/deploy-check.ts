@@ -39,14 +39,14 @@ async function main() {
   await step("Migrations are applied", async () => {
     const { count, error } = await serviceClient().from("session_sources").select("id", { count: "exact", head: true });
     if (error || !count) throw new Error("The tables are missing. Run: npx supabase db push");
-    const accounts = await serviceClient().from("connected_accounts").select("id", { count: "exact", head: true });
-    if (accounts.error) throw new Error("The latest migration is missing. Run: npx supabase db push");
+    const newest = await serviceClient().from("workflow_threads").select("session_id", { count: "exact", head: true });
+    if (newest.error) throw new Error("The latest migration is missing. Run: npx supabase db push");
   });
   await step("Private tables are closed to visitors", async () => {
     const visitor = createClient(env().NEXT_PUBLIC_SUPABASE_URL, env().NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
     const open = await visitor.from("skill_categories").select("id").limit(1);
     if (open.error) throw new Error("The public key was refused.");
-    for (const table of ["candidate_identities", "profiles", "session_events", "audit_logs", "connected_accounts"]) {
+    for (const table of ["candidate_identities", "profiles", "session_events", "audit_logs", "connected_accounts", "workflow_threads"]) {
       const { data } = await visitor.from(table).select("*").limit(1);
       if (data?.length) throw new Error(`${table} can be read without signing in.`);
     }

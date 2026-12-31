@@ -5,7 +5,7 @@ import { T } from "@/lib/i18n/text";
 const GROUPS = [
   { title: "Product", links: [["/how-it-works", "How it works"], ["/demo", "Live demo"], ["/verify", "Verify a card"]] },
   { title: "For you", links: [["/candidates", "Candidates"], ["/recruiters", "Recruiters"], ["/register", "Create an account"]] },
-  { title: "Trust", links: [["/security", "Security and privacy"], ["/about", "About Xskill"], ["/privacy", "Privacy policy"], ["/terms", "Terms of use"], ["/api/keys", "Public signing keys"]] },
+  { title: "Trust", links: [["/security", "Security and privacy"], ["/accuracy", "Accuracy test"], ["/about", "About Xskill"], ["/privacy", "Privacy policy"], ["/terms", "Terms of use"], ["/api/keys", "Public signing keys"]] },
 ] as const;
 
 export function SiteFooter() {

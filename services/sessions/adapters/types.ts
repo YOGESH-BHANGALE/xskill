@@ -1,4 +1,5 @@
-import type { RawSessionEvent, SessionTask } from "@/agents/types";
+import type { CopyMatch } from "@/agents/similarity";
+import type { RawSessionEvent, SessionEvent, SessionTask, WantedItem } from "@/agents/types";
 import type { EventType } from "@/types/domain";
 
 export interface SessionDescriptor {
@@ -26,4 +27,8 @@ export interface SessionSourceAdapter {
   getTask(ref: string): Promise<SessionTask>;
   /** Must ask the source for the consented types only. */
   fetchEvents(ref: string, types: readonly EventType[], candidateId: string): Promise<RawSessionEvent[]>;
+  /** Asks for one item that was recorded after the session. Only for sources that can answer that. */
+  fetchLater?(ref: string, wanted: WantedItem, candidateId: string): Promise<RawSessionEvent[]>;
+  /** For sources whose sessions never reach the shared comparison in the database. */
+  findCopy?(ref: string, events: SessionEvent[]): CopyMatch | null;
 }

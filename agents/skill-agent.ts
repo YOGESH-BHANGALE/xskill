@@ -11,8 +11,14 @@ export const DRAFT_JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const OVERCLAIMS =
+export const OVERCLAIMS =
   /\b(expert|expertise|master(y|ed|ful)?|guarantee\w*|prove[ns]?|flawless\w*|perfect\w*|best|world[- ]class|exceptional\w*|outstanding|senior|always|never fails|certified|verified|100%)\b/i;
+
+/** True if the text names an ID or number that the given facts do not contain. */
+export function unknownReference(text: string, facts: string): boolean {
+  const known = new Set(facts.match(/[A-Za-z-]*\d[\w-]*/g) ?? []);
+  return (text.match(/[A-Za-z-]*[\d\u0966-\u096F][\w\u0966-\u096F-]*/g) ?? []).some((token) => !known.has(token));
+}
 
 /**
  * Returns why AI wording must be refused, or null. The model may choose words.
@@ -26,11 +32,8 @@ export function rejectReason(draft: z.infer<typeof draftSchema>, events: Session
   if (/[\u0900-\u097F]/.test(english)) return "wrong_language";
   if (OVERCLAIMS.test(english)) return "overclaim";
   if (/https?:|[<>@]/.test(all)) return "unexpected_markup";
-  const known = new Set<string>();
   const reference = [source.claim, source.summaryEn, source.summaryMr, ...events.flatMap((e) => [e.eventId, e.data.testId ?? ""])].join(" ");
-  for (const token of reference.match(/[A-Za-z-]*\d[\w-]*/g) ?? []) known.add(token);
-  for (const token of all.match(/[A-Za-z-]*[\d\u0966-\u096F][\w\u0966-\u096F-]*/g) ?? []) if (!known.has(token)) return "unknown_reference";
-  return null;
+  return unknownReference(all, reference) ? "unknown_reference" : null;
 }
 
 const SYSTEM = `You write short, factual descriptions of observed software work for a skill record.

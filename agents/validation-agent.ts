@@ -11,7 +11,7 @@ export function runValidationAgent(events: SessionEvent[], candidate: ClaimCandi
   const linked = (role: string) => candidate.evidence.filter((e) => e.role === role).map((e) => byId.get(e.eventId)).filter((e) => e !== undefined);
   const id = candidate.targetTestId;
   const failing = linked("failing_test").find((e) => e.type === "test_run" && e.data.result === "fail" && e.data.testId === id);
-  const passing = linked("passing_test").find((e) => e.type === "test_run" && e.data.result === "pass" && e.data.testId === id);
+  const passing = linked("passing_test").find((e) => e.type === "test_run" && e.data.result === "pass" && e.data.testId === id && (!e.data.definition || !failing?.data.definition || e.data.definition === failing.data.definition));
   const edits = linked("edit").filter((e) => e.type === "code_edit");
   const refs = (...list: (SessionEvent | undefined)[]) => list.flatMap((e) => (e ? [e.eventId] : []));
 
