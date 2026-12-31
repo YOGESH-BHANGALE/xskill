@@ -152,6 +152,12 @@ export function createAuthEmulator({ pool, jwtSecret, baseUrl }) {
       to.searchParams.set("code", code);
       return { redirect: to.toString() };
     },
+    "GET /admin/users": async (req, _b, query) => {
+      await requireService(req);
+      const [page, size] = [Number(query.get("page") || 1), Number(query.get("per_page") || 50)];
+      const { rows } = await pool.query("select * from auth.users order by created_at, id limit $1 offset $2", [size, (page - 1) * size]);
+      return { aud: "authenticated", users: rows.map((u) => ({ ...publicUser(u), identities: [{ id: u.id, user_id: u.id, provider: "email", identity_data: { sub: u.id, email: u.email }, created_at: u.created_at }] })) };
+    },
     "POST /admin/users": async (req, b) => {
       await requireService(req);
       return publicUser(await createUser({ email: b.email, password: b.password, meta: b.user_metadata }));

@@ -47,5 +47,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# backups hold personal data, even though they are encrypted
+*.backup
+
 # Supabase CLI
 supabase/.temp/
