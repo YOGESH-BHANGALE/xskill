@@ -200,6 +200,7 @@ In PowerShell, write the last one as `$env:CRAWL_LOCALE="mr"; node scripts/crawl
 6. **Check and register the key:** `npm run deploy:check`. It checks the settings, the migrations and that private tables are closed to visitors, then registers the public half of the signing key. Fix anything marked `FAIL` and run it again.
 7. **Import the repository in Vercel**, paste the contents of `.env.deploy` into Environment Variables, and deploy. If Vercel gives the site another address, correct `NEXT_PUBLIC_SITE_URL` in both places, update the addresses in Supabase, and deploy again.
 8. **Become administrator.** Register on the live site, confirm your email, then run `npm run deploy:admin -- you@example.com`.
+9. **Optional demo candidate.** `npm run deploy:demo` adds one invented candidate, marked as demo data, to the live database. It has no other role. Run it in a terminal and it asks you to choose a password. Without a terminal the account is created with no password, so nobody can sign in to it.
 9. **Confirm employers** under Admin, Organisations. They cannot search before that.
 10. **Before opening to the public,** have the privacy policy and terms reviewed. Both pages say that contact details are missing until `OPERATOR_NAME` and `OPERATOR_CONTACT` are set.
 

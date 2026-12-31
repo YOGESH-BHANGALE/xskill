@@ -18,7 +18,7 @@ export async function signInActor(email: string, password: string): Promise<Acto
   };
 }
 
-export async function createUser(input: { email: string; password: string; fullName: string; role: Role; demo?: boolean; orgId?: string }): Promise<string> {
+export async function createUser(input: { email: string; password?: string; fullName: string; role: Role; demo?: boolean; orgId?: string }): Promise<string> {
   const admin = serviceClient();
   const { data, error } = await admin.auth.admin.createUser({
     email: input.email, password: input.password, email_confirm: true, user_metadata: { full_name: input.fullName, requested_role: input.role },

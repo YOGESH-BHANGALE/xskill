@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "deploy:prepare": "node scripts/deploy-prepare.mjs",
     "deploy:check": "tsx --conditions=react-server --env-file=.env.deploy scripts/deploy-check.ts",
-    "deploy:admin": "tsx --conditions=react-server --env-file=.env.deploy scripts/make-admin.ts"
+    "deploy:admin": "tsx --conditions=react-server --env-file=.env.deploy scripts/make-admin.ts",
+    "deploy:demo": "tsx --conditions=react-server --env-file=.env.deploy scripts/deploy-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
