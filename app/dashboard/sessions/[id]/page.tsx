@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DeleteSession } from "@/components/dashboard/delete-session";
 import { ClaimPanel } from "@/components/evidence/claim-panel";
@@ -12,7 +13,7 @@ import { requirePageActor } from "@/lib/auth/session";
 import { AppError } from "@/lib/errors";
 import { formatDateTime, formatDuration, humanise, plural } from "@/lib/format";
 import { translator } from "@/lib/i18n/dictionaries";
-import { readSetting } from "@/services/ai/settings";
+import { aiServiceName, readSetting } from "@/services/ai/settings";
 import { claimsForSession, eventsForSession, latestRun, pausedOn } from "@/services/evidence/queries";
 import { listCandidateCases } from "@/services/reviews/service";
 import { getSession } from "@/services/sessions/service";
@@ -21,12 +22,15 @@ import { T } from "@/lib/i18n/text";
 const WAITING = { missing_item: "The agent is paused until you answer.", human_review: "The agent is paused until a reviewer decides.", candidate_approval: "The agent is paused until you approve a card.", done: "The agent has finished." };
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
 
+export const metadata: Metadata = { title: "Work session" };
+
 export default async function SessionPage({ params }: PageProps<"/dashboard/sessions/[id]">) {
   const { id } = await params;
   const actor = await requirePageActor("candidate");
   const t = translator(actor.locale);
   if (!isUuid(id)) notFound();
   const session = await getSession(actor, id).catch((e) => (e instanceof AppError && e.status === 404 ? notFound() : Promise.reject(e)));
+  const aiService = await aiServiceName();
   const done = session.status === "processed";
   const [claims, events, run, cases, platform, paused] = done
     ? await Promise.all([claimsForSession(actor, id), eventsForSession(actor, id), latestRun(actor, id), listCandidateCases(actor), readSetting("platform", { defaultCardExpiryDays: 365 }), pausedOn(actor, id)])
@@ -49,7 +53,7 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
         <Panel title={t("consent.title")} description={t("consent.lead")}>
           {session.status === "declined" && <p className="mb-5 rounded-md bg-surface px-4 py-3">{t("consent.declined")}</p>}
           {session.status === "failed" && <p role="alert" className="mb-5 rounded-md bg-destructive-soft px-4 py-3 text-destructive"><T>The session could not be processed. No new claims were made. You can try again.</T></p>}
-          <ConsentForm sessionId={id} />
+          <ConsentForm sessionId={id} aiService={aiService} />
         </Panel>
       )}
       {done && (
@@ -87,7 +91,7 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
               </Panel>
             </div>
           </More>
-          <More title="Change my permission and check again"><ConsentForm sessionId={id} canDecline={false} initialPurpose={session.purpose ?? undefined} initialTypes={session.consented_event_types} /></More>
+          <More title="Change my permission and check again"><ConsentForm sessionId={id} aiService={aiService} canDecline={false} initialPurpose={session.purpose ?? undefined} initialTypes={session.consented_event_types} /></More>
           </div>
         </div>
       )}

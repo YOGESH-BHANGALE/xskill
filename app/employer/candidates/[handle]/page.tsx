@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, Panel } from "@/components/shared/page";
@@ -11,6 +12,8 @@ import { skillNames } from "@/lib/skill-names";
 import { requirePageOrg } from "@/services/employer";
 import { getCandidateForEmployer } from "@/services/permissions/service";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Candidate" };
 
 export default async function CandidatePage({ params }: PageProps<"/employer/candidates/[handle]">) {
   const { handle } = await params;

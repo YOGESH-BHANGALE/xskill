@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Columns2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +12,8 @@ import { requirePageOrg } from "@/services/employer";
 import { listOutgoingRequests } from "@/services/permissions/service";
 import { verifyCard } from "@/services/verification/service";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Skill card" };
 
 export default async function EmployerCardPage({ params }: PageProps<"/employer/cards/[id]">) {
   const { id } = await params;

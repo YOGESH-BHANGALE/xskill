@@ -20,6 +20,11 @@ const TIMEOUT_MS = 45_000;
 
 const MAX_WAIT_S = 5;
 
+/** Carries the status and the provider's short error code, never the text of its answer. */
+export class AiError extends Error {
+  constructor(readonly status: number, readonly code: string) { super(`AI provider returned ${status}${code ? ` (${code})` : ""}`); }
+}
+
 async function post(url: string, headers: Record<string, string>, body: unknown, timeoutMs = TIMEOUT_MS): Promise<unknown> {
   const send = () => fetch(url, {
     method: "POST",
@@ -35,8 +40,11 @@ async function post(url: string, headers: Record<string, string>, body: unknown,
     await new Promise((done) => setTimeout(done, wait * 1000));
     res = await send();
   }
-  // The body may echo the prompt or account details, so only the status is reported.
-  if (!res.ok) throw new Error(`AI provider returned ${res.status}`);
+  // The body may echo the prompt or account details, so only the status and code are reported.
+  if (!res.ok) {
+    const body = z.object({ error: z.object({ code: z.string().regex(/^[a-z0-9_]{1,60}$/) }) }).safeParse(await res.json().catch(() => null));
+    throw new AiError(res.status, body.success ? body.data.error.code : "");
+  }
   return res.json();
 }
 
@@ -71,11 +79,17 @@ export class GroqProvider implements TextProvider {
   readonly id = "groq";
   constructor(readonly model: string, private readonly apiKey: string, private readonly baseUrl = "https://api.groq.com/openai/v1") {}
   async generateJson({ system, user, schema }: JsonRequest) {
-    const out = await post(`${this.baseUrl}/chat/completions`, { authorization: `Bearer ${this.apiKey}` }, {
+    const ask = (instructions: string, format: object) => post(`${this.baseUrl}/chat/completions`, { authorization: `Bearer ${this.apiKey}` }, {
       model: this.model, max_completion_tokens: 1500, reasoning_effort: "low",
-      messages: [{ role: "system", content: system }, { role: "user", content: user }],
-      response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema } },
+      messages: [{ role: "system", content: instructions }, { role: "user", content: user }],
+      response_format: format,
     }, 15_000);
+    // Groq sometimes rejects its own model's answer with this code. Asking once more, with the
+    // schema in the instructions, usually works. Callers check the shape of every answer themselves.
+    const out = await ask(system, { type: "json_schema", json_schema: { name: "answer", strict: true, schema } }).catch((e: unknown) => {
+      if (!(e instanceof AiError) || e.code !== "json_validate_failed") throw e;
+      return ask(`${system}\nAnswer with one JSON object that follows this JSON schema, with every property present:\n${JSON.stringify(schema)}`, { type: "json_object" });
+    });
     const parsed = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1) }).parse(out);
     return JSON.parse(parsed.choices[0]!.message.content);
   }

@@ -44,6 +44,7 @@ export const agentText: Record<string, string> = {
   "Shows an identical pace, not what caused it.": "समान गती दिसते, तिचे कारण नाही.",
   "A script that runs several checks in turn can record this.": "एकामागून एक तपासण्या चालवणारी स्क्रिप्ट असे नोंदवू शकते.",
   "The source now reports something different for an event that an earlier claim uses. Nothing was changed.": "आधीच्या दाव्यातील एका इव्हेंटबद्दल स्रोत आता वेगळे सांगतो. काहीही बदलले नाही.",
+  "An AI service ({0}) also receives these items, to help with questions and wording. It does not decide the result.": "प्रश्न आणि शब्दांसाठी मदत म्हणून या गोष्टी एका AI सेवेलाही ({0}) मिळतात. निकाल ती ठरवत नाही.",
   "Check incomplete": "तपासणी अपूर्ण",
   "The signature or the status of this card could not be checked just now. Do not treat the card as valid until a check succeeds.": "या कार्डची स्वाक्षरी किंवा स्थिती आत्ता तपासता आली नाही. तपासणी यशस्वी होईपर्यंत कार्ड वैध समजू नका.",
   "Check again": "पुन्हा तपासा",

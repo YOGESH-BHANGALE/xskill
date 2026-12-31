@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Ban, PenLine, Printer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,6 +30,8 @@ import { listCandidateCases } from "@/services/reviews/service";
 import { messagesFor } from "@/lib/i18n/server";
 import { translate } from "@/lib/i18n/translate";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Skill card" };
 
 export default async function CardPage({ params, searchParams }: PageProps<"/dashboard/cards/[id]">) {
   const [{ id }, { v }] = await Promise.all([params, searchParams]);

@@ -24,4 +24,11 @@ export async function getTextProvider() {
   return createProvider(setting.provider, setting.model, credentials());
 }
 
+const SERVICE_NAMES: Partial<Record<ProviderId, string>> = { groq: "Groq", anthropic: "Anthropic", ollama: "Ollama" };
+/** The name to show before someone agrees, or null when no AI service receives anything. */
+export async function aiServiceName(): Promise<string | null> {
+  const provider = await getTextProvider();
+  return provider && (SERVICE_NAMES[provider.id] ?? new URL(env().OPENAI_COMPATIBLE_BASE_URL!).hostname);
+}
+
 export const providerStatus = () => PROVIDER_IDS.map((id) => ({ id, configured: isConfigured(id, credentials()) }));

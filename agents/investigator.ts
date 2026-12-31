@@ -34,7 +34,7 @@ Look only at what helps. Then answer with action "finish" and:
 - "finding": one or two plain English sentences on what the record shows. Name event IDs.
 - "questionEn": if something is missing or unusual, one short, friendly question to the candidate asking for the smallest useful thing. Otherwise "".
 - "questionMr": the same question in simple Marathi, or "".
-For other actions leave these three empty. Use only facts you were given. Never accuse, praise or guess a reason. Return JSON only.`;
+Always return all four properties. For other actions set the other three to "", for example {"action":"edits","finding":"","questionEn":"","questionMr":""}. Use only facts you were given. Never accuse, praise or guess a reason. Return JSON only.`;
 
 const ACCUSES = /\b(fak(e|ed|ing)|fraud\w*|cheat\w*|lying|lied|dishonest\w*|plagiari\w*|suspicious|fabricat\w*|forged)\b/i;
 const MARATHI = /[\u0900-\u097F]/;
@@ -81,7 +81,8 @@ export async function runInvestigator(input: { task: SessionTask; events: Sessio
       };
     }
     return { ...nothing, looked: looked.map((l) => l.action), note: "AI did not finish" };
-  } catch {
+  } catch (e) {
+    console.error("[ai]", e instanceof Error ? e.message : "failed");
     return { ...nothing, looked: looked.map((l) => l.action), note: "AI provider unavailable" };
   }
 }

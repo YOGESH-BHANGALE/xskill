@@ -7,11 +7,12 @@ import { EvidenceTimelineSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAction } from "@/hooks/use-action";
+import { cn } from "@/lib/utils";
 import { useTranslator } from "@/lib/i18n/client";
 import { EVENT_TYPES, PURPOSES, type EventType, type Purpose } from "@/types/domain";
 import { T } from "@/lib/i18n/text";
 
-export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDecline = true }: { sessionId: string; initialPurpose?: Purpose; initialTypes?: EventType[]; canDecline?: boolean }) {
+export function ConsentForm({ sessionId, aiService, initialPurpose, initialTypes, canDecline = true }: { sessionId: string; aiService: string | null; initialPurpose?: Purpose; initialTypes?: EventType[]; canDecline?: boolean }) {
   const { t } = useTranslator();
   const { run, pending } = useAction<{ claims: { title: string }[] }>();
   const [purpose, setPurpose] = useState<Purpose | "">(initialPurpose ?? "");
@@ -50,6 +51,7 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
         <h3 className="font-semibold text-ink">{t("consent.types")}</h3>
         <ul className="mt-3 flex flex-wrap gap-2">{EVENT_TYPES.filter((x) => types.includes(x)).map((x) => <li key={x} className="flex items-center gap-1.5 rounded-sm bg-primary-soft px-3 py-1 text-sm text-primary"><Check className="size-3.5" aria-hidden />{t(`event.${x}`)}</li>)}</ul>
         <p className="mt-3 text-sm text-muted-foreground"><T>Never your code, file names, messages or commands.</T></p>
+        {aiService && <p className="mt-1 text-sm text-muted-foreground"><T>{`An AI service (${aiService}) also receives these items, to help with questions and wording. It does not decide the result.`}</T></p>}
         <details className="mt-3">
           <summary className="w-fit cursor-pointer rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"><T>Change what is read</T></summary>
           <fieldset className="mt-3 grid gap-x-8 md:grid-cols-2">
@@ -71,7 +73,8 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
         <PendingButton type="submit" size="lg" pending={pending} disabled={!agreed || !purpose || types.length === 0}>{t("consent.start")}</PendingButton>
         {canDecline && <Button type="button" size="lg" variant="outline" disabled={pending} onClick={() => run(path, { body: { granted: false } }, { success: t("consent.declined") })}>{t("consent.decline")}</Button>}
       </div>
-      {(!agreed || !purpose || types.length === 0) && <p className="-mt-4 text-sm text-muted-foreground"><T>{types.length === 0 ? "Choose at least one thing Xskill may read." : "Choose a purpose and tick the box to continue."}</T></p>}
+      {/* Keeps its space when it is not needed, so that the buttons do not move under the pointer. */}
+      <p className={cn("-mt-4 text-sm text-muted-foreground", agreed && purpose && types.length > 0 && "invisible")}><T>{types.length === 0 ? "Choose at least one thing Xskill may read." : "Choose a purpose and tick the box to continue."}</T></p>
     </form>
   );
 }

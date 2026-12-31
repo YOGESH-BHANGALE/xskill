@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/cards/print-button";
 import { SkillRecord } from "@/components/cards/skill-record";
@@ -12,6 +13,8 @@ import { getCard, shareUrl } from "@/services/cards/service";
 import { getClaim } from "@/services/evidence/queries";
 import { listCandidateCases } from "@/services/reviews/service";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Print a skill card" };
 
 export default async function PrintCardPage({ params, searchParams }: PageProps<"/dashboard/cards/[id]/print">) {
   const [{ id }, { v }] = await Promise.all([params, searchParams]);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { EvidenceTrack } from "@/components/cards/evidence-track";
@@ -16,6 +17,8 @@ import { buildContent } from "@/services/cards/content";
 import { getClaim } from "@/services/evidence/queries";
 import { getCase } from "@/services/reviews/service";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Review case" };
 
 export default async function CasePage({ params }: PageProps<"/reviewer/cases/[id]">) {
   const { id } = await params;

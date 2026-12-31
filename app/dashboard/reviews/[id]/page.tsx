@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CASE_KIND, CASE_STATUS, CaseHistory } from "@/components/evidence/case-history";
@@ -13,6 +14,8 @@ import { isUuid, orNotFound } from "@/lib/ids";
 import { getClaim } from "@/services/evidence/queries";
 import { getCase } from "@/services/reviews/service";
 import { T } from "@/lib/i18n/text";
+
+export const metadata: Metadata = { title: "Review" };
 
 export default async function CandidateCasePage({ params }: PageProps<"/dashboard/reviews/[id]">) {
   const { id } = await params;

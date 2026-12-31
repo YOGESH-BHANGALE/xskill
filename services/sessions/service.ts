@@ -12,7 +12,7 @@ import type { EventType, Purpose } from "@/types/domain";
 import { getAdapter } from "./adapters";
 
 /** Bump when the consent wording changes, so each stored answer says what was shown. */
-export const CONSENT_NOTICE_VERSION = "2026-01";
+export const CONSENT_NOTICE_VERSION = "2026-12";
 
 export interface SessionRow {
   id: string;

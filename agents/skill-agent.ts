@@ -67,7 +67,8 @@ export async function runSkillAgent(task: SessionTask, candidate: ClaimCandidate
     const reason = rejectReason(parsed.data, events, template);
     if (reason) return { text: template, source: "template", note: `AI wording refused (${reason})` };
     return { text: { ...template, ...parsed.data }, source: "ai" };
-  } catch {
+  } catch (e) {
+    console.error("[ai]", e instanceof Error ? e.message : "failed");
     return { text: template, source: "template", note: "AI provider unavailable" };
   }
 }

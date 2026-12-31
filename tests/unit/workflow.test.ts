@@ -138,12 +138,18 @@ describe("Groq", () => {
   let server: Server, url: string;
   const seen: { auth?: string; body: { model: string; response_format: { json_schema: { strict: boolean } } } }[] = [];
   let busy = 0;
+  let refuse: string | null = null;
   beforeAll(async () => {
     server = createServer((req, res) => {
       let text = "";
       req.on("data", (d) => (text += d)).on("end", () => {
         seen.push({ auth: req.headers.authorization, body: JSON.parse(text) });
         if (busy-- > 0) return void res.writeHead(429, { "retry-after": "1" }).end("{}");
+        if (refuse) {
+          const code = refuse;
+          if (code === "json_validate_failed") refuse = null;
+          return void res.writeHead(400).end(JSON.stringify({ error: { code, message: "private text", failed_generation: "private text" } }));
+        }
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }));
       });
@@ -158,6 +164,17 @@ describe("Groq", () => {
     expect(await p.generateJson({ system: "s", user: "u", schema: {} })).toEqual({ ok: true });
     expect(seen).toHaveLength(2);
     expect(seen[0]).toMatchObject({ auth: "Bearer test-key", body: { model: "openai/gpt-oss-120b", response_format: { json_schema: { strict: true } } } });
+  });
+  it("asks once more when Groq rejects its own answer, and reports other errors without their text", async () => {
+    seen.length = 0;
+    const p = new GroqProvider("openai/gpt-oss-120b", "test-key", url);
+    refuse = "json_validate_failed";
+    expect(await p.generateJson({ system: "s", user: "u", schema: { title: "shape" } })).toEqual({ ok: true });
+    expect(seen.map((r) => (r.body.response_format as { type?: string }).type)).toEqual(["json_schema", "json_object"]);
+    refuse = "invalid_api_key";
+    await expect(p.generateJson({ system: "s", user: "u", schema: {} })).rejects.toThrow(/^AI provider returned 400 \(invalid_api_key\)$/);
+    expect(seen).toHaveLength(3);
+    refuse = null;
   });
   it("gives up when the time for a run is used", async () => {
     const slow = withDeadline({ id: "groq", model: "x", generateJson: () => new Promise(() => {}) }, 30);
