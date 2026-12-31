@@ -15,6 +15,8 @@ export const publicText: Record<string, string> = {
   "Choose a new password": "नवीन पासवर्ड निवडा",
   "That link has expired or was already used. Request a new one.": "त्या लिंकची मुदत संपली आहे किंवा ती आधीच वापरली आहे. नवीन लिंक मागवा.",
   "Continue with Google": "Google सह पुढे जा",
+  "Use your Google account. After that you choose whether to show your skills or find people.": "तुमचे Google खाते वापरा. त्यानंतर तुमची कौशल्ये दाखवायची की लोक शोधायचे ते निवडा.",
+  "Use Continue with Google to create an account.": "खाते तयार करण्यासाठी ‘Google सह पुढे जा’ वापरा.",
   "or use your email": "किंवा तुमचा ईमेल वापरा",
   "Google sign-in was not completed. Try again.": "Google साइन इन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.",
   "Google sign-in is not available at the moment.": "Google साइन इन सध्या उपलब्ध नाही.",

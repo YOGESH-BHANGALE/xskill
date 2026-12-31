@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { newPerson } from "./helpers";
+import { expectAccessible, newPerson } from "./helpers";
 
 // The local auth server plays Google here. This covers our side of the exchange, not Google itself.
 test("a new person signs in with Google, chooses a role, and has no password to change", async ({ browser }) => {
@@ -28,4 +28,16 @@ test("an unfinished or forged Google sign-in gives no session", async ({ browser
   }
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("without a mail service the sign-up page offers Google only, and signing in with a password stays", async ({ browser }) => {
+  const { page } = await newPerson(browser);
+  await expect(async () => { await page.goto("http://localhost:3201/register?role=recruiter"); }).toPass();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByText("Use your Google account.")).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByText("or use your email")).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole("link", { name: "Sign in", exact: true }).last().click();
+  await expect(page.getByLabel("Password")).toBeVisible();
 });

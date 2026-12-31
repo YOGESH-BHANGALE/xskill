@@ -49,6 +49,7 @@ export async function ensureEnv(file, { apiPort, appPort }) {
     ISSUER_NAME: "Xskill Demo Issuer",
     SHARE_LINK_SECRET: randomBytes(32).toString("hex"),
     DEMO_MODE: "true",
+    EMAIL_SIGNUP: "true",
     DEMO_PASSWORD: `Demo-${randomBytes(9).toString("base64url")}`,
   };
   const missing = Object.entries(defaults).filter(([k]) => !(k in env));

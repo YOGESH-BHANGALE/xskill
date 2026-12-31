@@ -24,6 +24,8 @@ GITHUB_TOKEN=
 GROQ_API_KEY=
 ISSUER_NAME=Xskill
 DEMO_MODE=false
+# Set to true once a password reset email from the live site has arrived.
+EMAIL_SIGNUP=false
 SIGNING_PRIVATE_KEY=${key.privateKey}
 SHARE_LINK_SECRET=${randomBytes(32).toString("hex")}
 `, { mode: 0o600 });

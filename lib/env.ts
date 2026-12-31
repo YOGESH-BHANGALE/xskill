@@ -11,6 +11,7 @@ const schema = z.object({
   SHARE_LINK_SECRET: z.string().min(32),
   DEMO_MODE: z.enum(["true", "false"]).default("false"),
   DEMO_PASSWORD: z.string().optional(),
+  EMAIL_SIGNUP: z.enum(["true", "false"]).default("false"),
   GROQ_API_KEY: z.string().trim().optional(),
   OLLAMA_BASE_URL: z.url().optional(),
   OPENAI_COMPATIBLE_BASE_URL: z.url().optional(),

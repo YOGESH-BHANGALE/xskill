@@ -99,7 +99,7 @@ npm run dev           # terminal 2, then open http://localhost:3000
 1. Create a project and copy its URL, anon key and service role key.
 2. Under Authentication, URL Configuration, set the site URL and add `https://your-domain.example/auth/callback` to the redirect URLs.
 3. Under Authentication, set the minimum password length to 10 and keep email confirmation on.
-4. Under Authentication, set up your own SMTP service. The built-in one delivers only to members of your Supabase organisation, so without your own service nobody else can confirm an email address or reset a password. Google sign-in works without it.
+4. Under Authentication, set up your own SMTP service. The built-in one delivers only to members of your Supabase organisation, so without your own service nobody else can confirm an email address or reset a password. Google sign-in works without it. Once a password reset email arrives, set `EMAIL_SIGNUP=true` and redeploy; until then the sign-up page offers Google only.
 5. Apply the migrations (section 7).
 
 `supabase/config.toml` holds the matching settings for people who use the Supabase CLI with Docker.

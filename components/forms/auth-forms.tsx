@@ -34,7 +34,7 @@ export function FormMessage({ result }: { result: FormResult }) {
 }
 const link = "font-medium text-primary underline-offset-4 hover:underline";
 
-export function GoogleLogin({ next }: { next?: string }) {
+export function GoogleLogin({ next, only }: { next?: string; only?: boolean }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<FormResult>({});
   return (
@@ -49,7 +49,7 @@ export function GoogleLogin({ next }: { next?: string }) {
         </svg>
         <T>Continue with Google</T>
       </Button>
-      <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"><T>or use your email</T></p>
+      {!only && <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"><T>or use your email</T></p>}
     </div>
   );
 }
@@ -68,6 +68,8 @@ export function LoginForm({ next, linkError }: { next?: string; linkError: boole
     </form>
   );
 }
+
+export const SignInHint = () => <p className="text-sm text-muted-foreground"><T>Already registered? </T><Link href="/login" className={link}><T>Sign in</T></Link></p>;
 
 export function RegisterForm({ role }: { role: "candidate" | "recruiter" }) {
   const form = useForm<z.infer<typeof registerSchema>>({ resolver: zodResolver(registerSchema), defaultValues: { fullName: "", email: "", password: "", role } });
@@ -92,7 +94,7 @@ export function RegisterForm({ role }: { role: "candidate" | "recruiter" }) {
       <Field id="email" label="Email" error={e.email?.message}>{(p) => <Input {...p} type="email" autoComplete="email" {...form.register("email")} />}</Field>
       <Field id="password" label="Password" hint="At least 10 characters." error={e.password?.message}>{(p) => <Input {...p} type="password" autoComplete="new-password" {...form.register("password")} />}</Field>
       <PendingButton type="submit" size="lg" className="w-full" pending={pending}><T>Create account</T></PendingButton>
-      <p className="text-sm text-muted-foreground"><T>Already registered? </T><Link href="/login" className={link}><T>Sign in</T></Link></p>
+      <SignInHint />
     </form>
   );
 }

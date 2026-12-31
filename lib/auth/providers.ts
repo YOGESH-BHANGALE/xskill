@@ -15,3 +15,9 @@ export async function googleReady(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * An account made with an email address needs a confirmation email, so that form stays
+ * closed until EMAIL_SIGNUP says a mail service works. Without Google it is the only way in.
+ */
+export const emailSignupOpen = async (): Promise<boolean> => env().EMAIL_SIGNUP === "true" || !(await googleReady());

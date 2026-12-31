@@ -12,7 +12,7 @@ import { readSetting } from "@/services/ai/settings";
 import { DEMO_ACCOUNTS } from "@/services/demo-accounts";
 import { isOutage } from "@/lib/supabase/reach";
 import { endReset, mayReset } from "./recovery";
-import { googleReady } from "./providers";
+import { emailSignupOpen, googleReady } from "./providers";
 import { getActor, homeFor, requireActor } from "./session";
 import { safeNext } from "./safe-next";
 
@@ -95,6 +95,7 @@ export async function register(input: unknown): Promise<FormResult> {
     await rateLimit("register", clientKey(await headers()), 10, 3600);
     const platform = await readSetting("platform", { registrationOpen: true });
     if (!platform.registrationOpen) return { error: "Registration is closed at the moment." };
+    if (!(await emailSignupOpen())) return { error: "Use Continue with Google to create an account." };
     const locale = (await cookies()).get("locale")?.value;
     const { data, error } = await (await userClient()).auth.signUp({
       email, password,
