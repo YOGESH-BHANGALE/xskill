@@ -27,7 +27,7 @@ export function StatsCardSkeleton({ count = 6 }: { count?: number }) {
 }
 export function ChartSkeleton() {
   return (
-    <div className="rounded-lg border">
+    <div className="rounded-lg border bg-card">
       <div className="border-b px-5 py-4"><S className="h-4 w-36" /></div>
       <div className="flex h-56 items-end gap-3 p-5">{[40, 65, 30, 80, 55, 70, 45, 90].map((h, i) => <S key={i} className="flex-1 rounded-b-none" style={{ height: `${h}%` }} />)}</div>
     </div>
@@ -43,7 +43,7 @@ export function TableSkeleton({ rows = 6, columns = 4 }: { rows?: number; column
 }
 export function SessionListSkeleton() {
   return (
-    <div className="divide-y rounded-lg border">
+    <div className="divide-y overflow-hidden rounded-lg border bg-card">
       {times(3).map((i) => (
         <div key={i} className="flex items-center justify-between gap-6 px-5 py-5">
           <div className="flex-1 space-y-2.5"><S className="h-5 w-56 max-w-full" /><S className="h-4 w-80 max-w-full" /></div>
@@ -89,5 +89,5 @@ export function VerificationSkeleton() {
   );
 }
 export function DashboardSkeleton() {
-  return <Loading><PageHeaderSkeleton /><div className="space-y-6"><S className="h-28 w-full" /><StatsCardSkeleton /><div className="grid gap-6 lg:grid-cols-2"><ChartSkeleton /><ChartSkeleton /></div></div></Loading>;
+  return <Loading><div className="space-y-6"><S className="h-96 w-full" /><div className="grid gap-4 sm:grid-cols-3">{times(3).map((i) => <S key={i} className="h-[4.5rem]" />)}</div><SessionListSkeleton /></div></Loading>;
 }

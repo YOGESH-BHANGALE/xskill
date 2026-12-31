@@ -10,7 +10,7 @@ export default async function ResetPasswordPage() {
   if (!(await getActor())) redirect("/forgot-password");
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight"><T>Choose a new password</T></h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight"><T>Choose a new password</T></h1>
       <ResetForm />
     </>
   );

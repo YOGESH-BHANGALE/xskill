@@ -4,11 +4,13 @@ import { DeleteSession } from "@/components/dashboard/delete-session";
 import { ClaimPanel } from "@/components/evidence/claim-panel";
 import { ConsentForm } from "@/components/evidence/consent-form";
 import { EvidenceTimeline, type TimelineLink } from "@/components/evidence/timeline";
+import { Journey } from "@/components/shared/journey";
+import { More } from "@/components/shared/more";
 import { Definition, PageHeader, Panel } from "@/components/shared/page";
 import { DemoTag, SessionStatus } from "@/components/shared/status";
 import { requirePageActor } from "@/lib/auth/session";
 import { AppError } from "@/lib/errors";
-import { formatDateTime, formatDuration, humanise } from "@/lib/format";
+import { formatDateTime, formatDuration, humanise, plural } from "@/lib/format";
 import { translator } from "@/lib/i18n/dictionaries";
 import { readSetting } from "@/services/ai/settings";
 import { claimsForSession, eventsForSession, latestRun } from "@/services/evidence/queries";
@@ -30,12 +32,16 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
     : [[], [], null, [], { defaultCardExpiryDays: 365 }];
   const links = new Map<string, TimelineLink[]>();
   for (const c of claims) for (const l of c.claim_evidence_links) links.set(l.session_events.id, [...(links.get(l.session_events.id) ?? []), { title: c.title, result: l.validation_result }]);
+  const RANK = { supported: 0, needs_context: 1, flagged: 2, rejected: 3 };
+  const ordered = [...claims].sort((a, b) => RANK[a.outcome] - RANK[b.outcome]);
+  const found = claims.filter((c) => c.outcome === "supported").length;
   const removed = session.stats.fieldsRemoved ?? [];
 
   return (
     <>
       <PageHeader back={{ href: "/dashboard/sessions", label: t("sessions.title") }} title={session.title} lead={session.task_summary}
         actions={<>{session.is_demo && <DemoTag label={t("common.demo")} hint={t("common.demoHint")} />}<SessionStatus status={session.status} t={t} /></>} />
+      <Journey current={done ? 1 : 0} className="mb-8 max-w-xl" />
       {!done && (
         <Panel title={t("consent.title")} description={t("consent.lead")}>
           {session.status === "declined" && <p className="mb-5 rounded-md bg-surface px-4 py-3">{t("consent.declined")}</p>}
@@ -45,33 +51,40 @@ export default async function SessionPage({ params }: PageProps<"/dashboard/sess
       )}
       {done && (
         <div className="space-y-8">
-          {claims.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} caseId={cases.find((k) => k.claim_id === c.id)?.id} />)}
-          <Panel title={t("evidence.title")}><EvidenceTimeline events={events} links={links} t={t} /></Panel>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="What was collected">
-              <Definition items={[
-                { label: "Consent given", value: session.consent_at ? formatDateTime(session.consent_at, actor.locale) : "None" },
-                { label: t("consent.purpose"), value: session.purpose ? t(`purpose.${session.purpose}`) : "None" },
-                { label: "Events received", value: session.stats.received ?? 0 },
-                { label: "Events kept", value: session.stats.kept ?? 0 },
-                { label: "Repeated events removed", value: session.stats.duplicatesRemoved ?? 0 },
-                { label: "Session length", value: formatDuration(session.started_at, session.ended_at) },
-              ]} />
-              {removed.length > 0 && <p className="mt-5 text-sm text-muted-foreground"><T>Dropped before storage: </T>{removed.map((f) => <code key={f} className="mr-1.5 rounded-xs bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">{f}</code>)}</p>}
-            </Panel>
-            <Panel title="How it was processed">
-              {run && (
-                <>
-                  <ol className="space-y-3 text-sm">{run.steps.map((s) => <li key={s.agent} className="flex justify-between gap-4"><span><span className="font-medium text-ink"><T>{`${humanise(s.agent)} agent`}</T></span><span className="block text-muted-foreground"><T>{s.summary}</T></span></span><span className="shrink-0 font-mono text-xs text-muted-foreground">{s.ms} ms</span></li>)}</ol>
-                  <p className="mt-4 border-t pt-4 text-sm text-muted-foreground"><T>{run.text_provider === "template" ? "Summaries use standard wording. No AI model was involved." : `Summaries were worded by ${run.text_model} through ${run.text_provider}. Checks and outcomes do not use AI.`}</T></p>
-                </>
-              )}
-            </Panel>
+          {claims.length > 0 && (
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight"><T>{found > 0 ? `We found ${plural(found, "skill")} in this work` : "We need a little more before a card can be made"}</T></h2>
+              <p className="mt-1 text-muted-foreground"><T>{found > 0 ? "Choose one and make your card." : "See below what is missing."}</T></p>
+            </div>
+          )}
+          {ordered.map((c) => <ClaimPanel key={c.id} claim={c} t={t} defaultExpiry={platform.defaultCardExpiryDays} caseId={cases.find((k) => k.claim_id === c.id)?.id} />)}
+          <div className="space-y-3">
+          <More title="Everything that was read" hint="Each event in order, and the skill it supports."><EvidenceTimeline events={events} links={links} t={t} /></More>
+          <More title="What was collected and how it was checked" hint="Consent, what was dropped, and each checking step.">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Panel title="What was collected">
+                <Definition items={[
+                  { label: "Consent given", value: session.consent_at ? formatDateTime(session.consent_at, actor.locale) : "None" },
+                  { label: t("consent.purpose"), value: session.purpose ? t(`purpose.${session.purpose}`) : "None" },
+                  { label: "Events received", value: session.stats.received ?? 0 },
+                  { label: "Events kept", value: session.stats.kept ?? 0 },
+                  { label: "Repeated events removed", value: session.stats.duplicatesRemoved ?? 0 },
+                  { label: "Session length", value: formatDuration(session.started_at, session.ended_at) },
+                ]} />
+                {removed.length > 0 && <p className="mt-5 text-sm text-muted-foreground"><T>Dropped before storage: </T>{removed.map((f) => <code key={f} className="mr-1.5 rounded-xs bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">{f}</code>)}</p>}
+              </Panel>
+              <Panel title="How it was processed">
+                {run && (
+                  <>
+                    <ol className="space-y-3 text-sm">{run.steps.map((s) => <li key={s.agent} className="flex justify-between gap-4"><span><span className="font-medium text-ink"><T>{`${humanise(s.agent)} agent`}</T></span><span className="block text-muted-foreground"><T>{s.summary}</T></span></span><span className="shrink-0 font-mono text-xs text-muted-foreground">{s.ms} ms</span></li>)}</ol>
+                    <p className="mt-4 border-t pt-4 text-sm text-muted-foreground"><T>{run.text_provider === "template" ? "Summaries use standard wording. No AI model was involved." : `Summaries were worded by ${run.text_model} through ${run.text_provider}. Checks and outcomes do not use AI.`}</T></p>
+                  </>
+                )}
+              </Panel>
+            </div>
+          </More>
+          <More title="Change my permission and check again"><ConsentForm sessionId={id} canDecline={false} initialPurpose={session.purpose ?? undefined} initialTypes={session.consented_event_types} /></More>
           </div>
-          <details className="rounded-lg border">
-            <summary className="cursor-pointer px-5 py-4 font-medium"><T>Change consent and process again</T></summary>
-            <div className="border-t p-5"><ConsentForm sessionId={id} canDecline={false} initialPurpose={session.purpose ?? undefined} initialTypes={session.consented_event_types} /></div>
-          </details>
         </div>
       )}
       <div className="mt-8"><DeleteSession id={id} icon={<Trash2 aria-hidden />} /></div>

@@ -19,7 +19,7 @@ export default async function OrganisationsPage() {
     <>
       <PageHeader title="Organisations" lead="Confirm that an organisation is real before it can search and contact candidates." />
       {list.length === 0 ? <EmptyState icon={Building2} title="No organisations yet"><T>They appear when a recruiter registers one.</T></EmptyState> : (
-        <div className="rounded-lg border">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader><TableRow><TableHead><T>Organisation</T></TableHead><TableHead><T>Website</T></TableHead><TableHead><T>Members</T></TableHead><TableHead><T>Status</T></TableHead><TableHead><T>Created</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
             <TableBody>{list.map((o) => (

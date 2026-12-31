@@ -8,7 +8,7 @@ import { T } from "@/lib/i18n/text";
 
 export function CaseList({ cases, me }: { cases: CaseDetail[]; me: string }) {
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
       {cases.map((c) => (
         <li key={c.id}>
           <Link href={`/reviewer/cases/${c.id}`} className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-surface">

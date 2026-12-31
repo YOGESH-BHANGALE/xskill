@@ -21,7 +21,7 @@ export default async function ReviewHistoryPage({ searchParams }: PageProps<"/re
       <PageHeader title="Review history" lead="Decisions you made. They cannot be edited or deleted, by you or anyone else." />
       {list.length === 0 ? <EmptyState icon={History} title="No decisions yet"><T>Your decisions appear here.</T></EmptyState> : (
         <>
-          <div className="rounded-lg border">
+          <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader><TableRow><TableHead><T>Case</T></TableHead><TableHead><T>Decision</T></TableHead><TableHead><T>Reason</T></TableHead><TableHead><T>When</T></TableHead></TableRow></TableHeader>
               <TableBody>{list.map((d) => (

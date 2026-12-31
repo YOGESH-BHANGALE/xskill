@@ -18,6 +18,7 @@ test("candidate goes from registration to a verified shared card, then revokes i
   expect(html).not.toContain(name);
   expect(html).not.toContain(email);
 
+  await page.getByText("Change or withdraw").click();
   await page.getByRole("button", { name: "Revoke card" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Revoke card" }).click();
   await expect(page.getByText("Card revoked").first()).toBeVisible();
@@ -38,8 +39,8 @@ test("declining consent collects nothing, and session data can be deleted", asyn
   await page.getByRole("link", { name: /Rounding error in import/ }).click();
   await page.waitForURL(/\/dashboard\/sessions\/[0-9a-f-]{36}$/);
   const id = page.url().split("/").at(-1);
-  await page.getByRole("button", { name: "Decline" }).click();
-  await expect(page.getByText("Consent declined. No events were collected.").first()).toBeVisible();
+  await page.getByRole("button", { name: "No, do not read" }).click();
+  await expect(page.getByText("You said no. No events were collected.").first()).toBeVisible();
   const events = await page.request.get(`/api/evidence?sessionId=${id}`);
   expect((await events.json()).data).toEqual([]);
 
@@ -58,5 +59,5 @@ test("the dashboard and summaries switch to Marathi while IDs stay the same", as
   await expect(page.locator('p[lang="mr"]').first()).toContainText("T17");
   await expect(page.getByText("EVT-A-010").first()).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("link", { name: "माझी सत्रे" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "माझे काम" }).first()).toBeVisible();
 });

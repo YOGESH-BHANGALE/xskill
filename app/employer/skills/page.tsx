@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Skill search" };
 export default async function SkillSearchPage() {
   const actor = await requirePageActor("recruiter");
   const org = await requirePageOrg(actor);
-  const header = <PageHeader title="Skill search" lead="Start from a skill and see how many findable cards show it." />;
+  const header = <PageHeader title="Skill search" lead="Pick a skill to see the people who have a card for it." />;
   if (org.status !== "verified") return <>{header}<OrgNotice status={org.status} /></>;
   const [catalogue, counts] = await Promise.all([listSkillCatalogue(actor.db), listedSkillCounts(actor)]);
   const by = new Map(counts.map((c) => [c.slug, c]));

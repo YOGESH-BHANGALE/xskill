@@ -3,11 +3,11 @@ import { register, signInDemo } from "./helpers";
 
 test("recruiter searches by skill, verifies a card, compares two and asks for access", async ({ browser }) => {
   const { page } = await signInDemo(browser, "Employer B");
-  await page.getByRole("link", { name: "Skill search" }).click();
+  await page.getByRole("link", { name: "See all skills" }).click();
   await page.getByRole("link", { name: /Retry Handling/ }).click();
   await expect(page.getByRole("heading", { name: "API Debugging and Retry Handling" }).first()).toBeVisible();
 
-  await page.getByRole("link", { name: /^Verify API Debugging/ }).first().click();
+  await page.getByRole("link", { name: /^Open card: API Debugging/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Signature valid" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why this skill is claimed" })).toBeVisible();
 
@@ -23,7 +23,7 @@ test("recruiter searches by skill, verifies a card, compares two and asks for ac
 
   await page.getByRole("link", { name: "Verification history" }).click();
   await expect(page.getByRole("cell", { name: "Signature valid" }).first()).toBeVisible();
-  await page.getByRole("link", { name: "Access requests" }).click();
+  await page.getByRole("link", { name: "My requests" }).click();
   await expect(page.getByText("We are hiring a backend engineer in Pune.")).toBeVisible();
 });
 

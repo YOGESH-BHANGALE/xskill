@@ -13,7 +13,7 @@ export async function NotificationsPage({ actor, translated }: { actor: Actor; t
   return (
     <>
       <PageHeader title={t("nav.notifications")} actions={items.some((n) => !n.read_at) && <ActionButton variant="outline" path="/api/notifications" body={{ id: null }} success="Marked as read"><T>Mark all as read</T></ActionButton>} />
-      {items.length ? <div className="rounded-lg border"><NotificationList items={items} empty="" /></div> : <EmptyState icon={Bell} title="Nothing new"><T>Decisions, requests and signed cards appear here.</T></EmptyState>}
+      {items.length ? <div className="rounded-lg border bg-card"><NotificationList items={items} empty="" /></div> : <EmptyState icon={Bell} title="Nothing new"><T>Decisions, requests and signed cards appear here.</T></EmptyState>}
     </>
   );
 }

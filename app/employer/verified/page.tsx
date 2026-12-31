@@ -20,9 +20,9 @@ export default async function VerifiedPage() {
   const valid = [...latest.values()].filter((c) => c.result === "valid" && c.skill_cards);
   return (
     <>
-      <PageHeader title="Verified cards" lead="Cards that were valid when your organisation last opened them. Open one to check it again now." />
-      {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover"><T>Discover candidates</T></Link></Button>}><T>Open any card and its signature is checked.</T></EmptyState> : (
-        <ul className="divide-y rounded-lg border">
+      <PageHeader title="Verified cards" lead="Cards that were valid the last time you opened them. Check one again at any time." />
+      {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Open any card and its signature is checked.</T></EmptyState> : (
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-soft">
           {valid.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
               <div>

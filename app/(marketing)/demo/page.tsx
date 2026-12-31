@@ -42,7 +42,7 @@ export default async function DemoPage() {
   return (
     <>
       <PageHero title="Try to fool it" lead="Three demonstrations on synthetic data. The checks are the same ones the product uses.">
-        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-white">{[["#tamper", "Change a signed card"], ["#outcomes", "Three outcomes"], ["#privacy", "Two employers, one card"]].map(([href, label]) => <a key={href} href={href} className="underline decoration-[#2fb984] decoration-2 underline-offset-8 hover:text-white/80"><T>{label}</T></a>)}</nav>
+        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-medium text-primary">{[["#tamper", "Change a signed card"], ["#outcomes", "Three outcomes"], ["#privacy", "Two employers, one card"]].map(([href, label]) => <a key={href} href={href} className="underline decoration-primary/40 decoration-2 underline-offset-8 hover:decoration-primary"><T>{label}</T></a>)}</nav>
       </PageHero>
       <Section id="tamper" title="Change a signed card" lead="This record is signed. Edit any part of it and the server checks it again."><TamperLab record={record} /></Section>
       <Section id="outcomes" tone="soft" title="Three sessions, three outcomes" lead="Each result below was produced by running the workflow when this page loaded.">

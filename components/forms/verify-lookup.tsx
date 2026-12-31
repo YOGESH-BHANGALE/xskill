@@ -21,8 +21,8 @@ export function VerifyLookup() {
       setError(undefined);
       start(() => router.push(`/verify/${m[1]!.toLowerCase()}${m[2] ? `?t=${m[2]}` : ""}`));
     }}>
-      <Field id="card" label="Card link or ID" error={error}>{(p) => <Input {...p} value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} className="font-mono" />}</Field>
-      <PendingButton type="submit" size="lg" pending={pending}><T>Verify card</T></PendingButton>
+      <Field id="card" label="Card link or ID" error={error}>{(p) => <Input {...p} value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} className="h-11 font-mono" />}</Field>
+      <PendingButton type="submit" size="lg" className="w-full sm:w-auto" pending={pending}><T>Verify card</T></PendingButton>
     </form>
   );
 }

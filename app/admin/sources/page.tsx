@@ -13,7 +13,7 @@ export default async function SourcesPage() {
   return (
     <>
       <PageHeader title="Session sources" lead="Where candidates can bring sessions from. A source without a working connection cannot be turned on." />
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
         {sources.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-5">
             <div className="max-w-prose"><h2 className="font-semibold"><T>{s.name}</T></h2><p className="text-sm"><T>{STATE[s.connection.state]}</T>. <T>{s.is_enabled ? "Turned on." : "Turned off."}</T></p><p className="mt-1 text-sm text-muted-foreground"><T>{s.connection.detail}</T></p></div>

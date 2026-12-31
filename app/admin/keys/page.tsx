@@ -19,7 +19,7 @@ export default async function KeysPage() {
   return (
     <>
       <PageHeader title="Signing keys" lead="Public keys only. The private key stays in the server environment and cannot be read here." actions={!keys.some((k) => k.keyId === current) && <ActionButton path="/api/admin" body={{ action: "register_key" }} success="Key registered"><T>Register current key</T></ActionButton>} />
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
         {keys.map((k) => (
           <li key={k.keyId} className="flex flex-wrap items-start justify-between gap-4 px-5 py-5">
             <div className="min-w-0 flex-1 basis-80 space-y-1"><h2 className="font-mono text-sm font-semibold break-all">{k.keyId}{k.keyId === current && <span className="ml-2 font-sans font-normal text-muted-foreground"><T>in use</T></span>}</h2><p className="text-sm"><T>{STATUS[k.status]}</T></p><p className="text-sm text-muted-foreground"><T>{`${k.issuerName}, added ${formatDate(k.createdAt)}`}</T></p><p className="font-mono text-xs break-all text-muted-foreground">{k.publicKey}</p></div>

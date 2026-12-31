@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHeader, Pager } from "@/components/shared/page";
 import { ResultStatus } from "@/components/shared/status";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requirePageActor } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
@@ -20,9 +21,9 @@ export default async function HistoryPage({ searchParams }: PageProps<"/employer
   return (
     <>
       <PageHeader title="Verification history" lead="Every check made by someone in your organisation." />
-      {list.length === 0 ? <EmptyState icon={History} title="No checks yet"><T>Checks appear here as soon as you open a card.</T></EmptyState> : (
+      {list.length === 0 ? <EmptyState icon={History} title="No checks yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Checks appear here as soon as you open a card.</T></EmptyState> : (
         <>
-          <div className="rounded-lg border">
+          <div className="overflow-hidden rounded-lg border bg-card shadow-soft">
             <Table>
               <TableHeader><TableRow><TableHead><T>Card</T></TableHead><TableHead><T>Version</T></TableHead><TableHead><T>Result</T></TableHead><TableHead><T>Checked</T></TableHead><TableHead><T>Time taken</T></TableHead></TableRow></TableHeader>
               <TableBody>{list.map((c) => (

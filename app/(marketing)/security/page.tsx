@@ -19,7 +19,7 @@ export default function SecurityPage() {
     <>
       <PageHero title="Built so that trust is not required" lead="You should not have to take our word for what is stored, who can see it, or whether a record was changed." />
       <Section title="What is collected" lead="Collection starts only after consent, and works from a fixed list. Anything not on the list is dropped before storage.">
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card" tabIndex={0} role="region" aria-label="Table, scrollable">
           <table className="w-full min-w-[560px] text-left">
             <thead className="border-b bg-surface text-sm text-muted-foreground"><tr><th className="px-5 py-3 font-medium"><T>Event</T></th><th className="px-5 py-3 font-medium"><T>Stored</T></th><th className="px-5 py-3 font-medium"><T>Never stored</T></th></tr></thead>
             <tbody className="divide-y">{KEPT.map(([a, b, c]) => <tr key={a}><th scope="row" className="px-5 py-3.5 font-medium text-ink"><T>{a}</T></th><td className="px-5 py-3.5"><T>{b}</T></td><td className="px-5 py-3.5 text-muted-foreground"><T>{c}</T></td></tr>)}</tbody>

@@ -13,7 +13,7 @@ import { listCards } from "@/services/cards/service";
 import { isLive, listEmployers, listGrants, listIncomingRequests } from "@/services/permissions/service";
 import { T } from "@/lib/i18n/text";
 
-export const metadata: Metadata = { title: "Sharing permissions" };
+export const metadata: Metadata = { title: "Sharing" };
 
 export default async function SharingPage({ searchParams }: PageProps<"/dashboard/sharing">) {
   const actor = await requirePageActor("candidate");

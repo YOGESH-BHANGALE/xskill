@@ -15,7 +15,7 @@ export function AiForm({ options, provider, model }: { options: { id: string; la
     <form method="post" className="max-w-2xl space-y-6" onSubmit={(e) => { e.preventDefault(); void run("/api/admin", { body: { action: "save_ai", provider: p, model: p === "template" ? "" : m } }, { success: "AI provider saved" }); }}>
       <fieldset>
         <legend className="sr-only"><T>Provider</T></legend>
-        <div className="divide-y rounded-lg border">
+        <div className="divide-y overflow-hidden rounded-lg border bg-card">
           {options.map((o) => (
             <label key={o.id} className="flex cursor-pointer items-start gap-3 px-5 py-4 has-disabled:cursor-not-allowed">
               <input type="radio" name="provider" value={o.id} checked={p === o.id} disabled={!o.configured} onChange={() => setP(o.id)} className="mt-1 accent-[var(--primary)]" />

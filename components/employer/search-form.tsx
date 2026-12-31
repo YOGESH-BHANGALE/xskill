@@ -1,10 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { PendingButton } from "@/components/shared/pending-button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/employer/search-box";
+import { More } from "@/components/shared/more";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { T } from "@/lib/i18n/text";
@@ -32,16 +31,14 @@ export function SearchForm({ initial, categories, evidence }: { initial: Filters
   );
   return (
     <form role="search" className="mb-8 space-y-4" onSubmit={(e) => { e.preventDefault(); go(f); }}>
-      <div className="flex gap-2">
-        <Label htmlFor="q" className="sr-only"><T>Skill or keyword</T></Label>
-        <Input id="q" type="search" maxLength={80} placeholder="Skill or keyword, such as API debugging" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        <PendingButton type="submit" className="h-10" pending={pending}><Search aria-hidden /><T>Search</T></PendingButton>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {filter("category", "Category", "All categories", categories.map((c) => ({ value: c.slug, label: c.name })))}
-        {filter("state", "Card status", "Any status", [{ value: "signed", label: "Signed" }, { value: "review_pending", label: "Review pending" }, { value: "expired", label: "Expired" }])}
-        {filter("evidence", "Evidence includes", "Any evidence", evidence)}
-      </div>
+      <SearchField value={f.q} onChange={(q) => setF({ ...f, q })} pending={pending} />
+      <More title="Filters" hint="Category, card status and type of evidence" open={!!(initial.category || initial.state || initial.evidence)}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {filter("category", "Category", "All categories", categories.map((c) => ({ value: c.slug, label: c.name })))}
+          {filter("state", "Card status", "Any status", [{ value: "signed", label: "Signed" }, { value: "review_pending", label: "Review pending" }, { value: "expired", label: "Expired" }])}
+          {filter("evidence", "Evidence includes", "Any evidence", evidence)}
+        </div>
+      </More>
     </form>
   );
 }

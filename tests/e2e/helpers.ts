@@ -38,28 +38,25 @@ export async function newCandidate(browser: Browser) {
   const c = await register(browser);
   await c.page.getByRole("button", { name: "Choose a session" }).click();
   await c.page.waitForURL("**/dashboard/sessions");
-  await c.page.getByRole("button", { name: "Add demo sessions" }).first().click();
+  await c.page.getByRole("button", { name: "Add demo work" }).click();
   await expect(c.page.getByRole("link", { name: /Duplicate orders on retry/ })).toBeVisible();
   return c;
 }
 export async function processSession(page: Page, title: string | RegExp) {
   await page.goto("/dashboard/sessions");
   await page.getByRole("link", { name: title }).click();
-  await page.getByLabel("Purpose", { exact: true }).click();
-  await page.getByRole("option", { name: "Internship" }).click();
+  await page.getByRole("radio", { name: "Internship" }).check();
   await page.getByRole("checkbox", { name: /I agree that Xskill/ }).check();
-  await page.getByRole("button", { name: "Give consent and process" }).click();
-  await expect(page.getByRole("heading", { name: "What was collected" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Yes, find my skills" }).click();
+  await expect(page.getByText("What was collected and how it was checked")).toBeVisible({ timeout: 20_000 });
 }
 /** Creates, approves and signs the main card. Returns its ID. */
 export async function signMainCard(page: Page) {
   await processSession(page, /Duplicate orders on retry/);
   const claim = page.getByRole("article", { name: "API Debugging and Retry Handling" });
-  await claim.getByRole("button", { name: "Create card" }).click();
-  await page.getByRole("button", { name: "Create draft" }).click();
+  await claim.getByRole("button", { name: "Make my card" }).click();
   await page.waitForURL(/\/dashboard\/cards\/[0-9a-f-]{36}$/);
-  await page.getByRole("button", { name: "Approve this version" }).click();
-  await page.getByRole("button", { name: "Sign card" }).click();
+  await page.getByRole("button", { name: "Approve and sign" }).click();
   await expect(page.getByText("Signature valid").first()).toBeVisible();
   return page.url().split("/").at(-1)!;
 }

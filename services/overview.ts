@@ -11,6 +11,9 @@ import { listSessions } from "@/services/sessions/service";
 export interface NextStep { id: "import" | "process" | "context" | "sign" | "card" | "share"; href: string }
 export const nextStepKey = (id: NextStep["id"], part: "title" | "body" | "action"): MessageKey => `next.${id}.${part}`;
 
+/** Which of the three steps this puts the person on. */
+export const JOURNEY_AT: Record<NextStep["id"], number> = { import: 0, process: 0, context: 1, card: 1, sign: 1, share: 2 };
+
 /** Checks of this candidate's cards per day. RLS limits rows to their own cards. */
 async function dailyChecks(actor: Actor, cardIds: string[]): Promise<DailyPoint[]> {
   const start = new Date();

@@ -43,12 +43,12 @@ export default async function ComparePage({ searchParams }: PageProps<"/employer
   );
   return (
     <>
-      <PageHeader title="Compare cards" lead="Evidence side by side, without identities and without a score. Which card fits your need is your decision." />
+      <PageHeader title="Compare cards" lead="Pick two cards and see them side by side. No names and no score: you decide which one fits." />
       <ComparePicker key={`${left?.card.cardId}-${right?.card.cardId}`} options={[...options].map(([id, label]) => ({ id, label }))} a={left?.card.cardId} b={right?.card.cardId} />
       {pair.length < 2 ? (
-        <EmptyState icon={Columns2} title="Choose two cards" action={options.size < 2 && <Button asChild variant="outline"><Link href="/employer/discover"><T>Discover candidates</T></Link></Button>}><T>Both signatures are checked before anything is compared.</T></EmptyState>
+        <EmptyState icon={Columns2} title="Choose two cards" action={options.size < 2 && <Button asChild variant="outline"><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Both signatures are checked before anything is compared.</T></EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border" tabIndex={0} role="region" aria-label="Comparison, scrollable">
+        <div className="overflow-x-auto rounded-lg border bg-card shadow-soft" tabIndex={0} role="region" aria-label="Comparison, scrollable">
           <table className="w-full min-w-[760px] table-fixed">
             <colgroup><col className="w-44" /><col /><col /></colgroup>
             <thead><tr className="bg-surface align-top"><th className="px-5 py-4"><span className="sr-only"><T>Property</T></span></th>{pair.map((v) => <th key={v.card.cardId} scope="col" className="px-5 py-4 text-left"><Link href={`/employer/cards/${v.card.cardId}`} className="font-semibold text-ink underline-offset-4 hover:underline"><T>{v.card.title}</T></Link>{v.card.isDemo && <span className="mt-1.5 block font-normal"><DemoTag /></span>}</th>)}</tr></thead>

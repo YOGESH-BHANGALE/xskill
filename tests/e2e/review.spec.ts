@@ -16,10 +16,9 @@ test("flagged claim: context, decision, appeal to a second reviewer, corrected c
 
   // A flagged claim can be drafted but not approved, in the page or through the API.
   await page.getByRole("button", { name: "Create draft card" }).click();
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
   await page.waitForURL(/\/dashboard\/cards\/[0-9a-f-]{36}$/);
   const cardUrl = page.url();
-  await expect(page.getByRole("button", { name: "Approve this version" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Approve and sign" })).toBeDisabled();
   expect((await page.request.post(`/api/cards/${cardUrl.split("/").at(-1)}/approve`, { data: { version: 1, approve: true } })).ok()).toBe(false);
 
   await page.goto("/dashboard/reviews");
@@ -61,7 +60,6 @@ test("flagged claim: context, decision, appeal to a second reviewer, corrected c
   await page.goto(cardUrl);
   await expect(page.getByRole("heading", { level: 2, name: "Data Debugging" })).toBeVisible();
   await expect(page.getByText("Fixed one rounding case and confirmed it with test T33.").first()).toBeVisible();
-  await page.getByRole("button", { name: "Approve this version" }).click();
-  await page.getByRole("button", { name: "Sign card" }).click();
+  await page.getByRole("button", { name: "Approve and sign" }).click();
   await expect(page.getByText("Signature valid").first()).toBeVisible();
 });

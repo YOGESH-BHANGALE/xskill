@@ -11,7 +11,7 @@ import { requirePageOrg } from "@/services/employer";
 import { listOutgoingRequests } from "@/services/permissions/service";
 import { T } from "@/lib/i18n/text";
 
-export const metadata: Metadata = { title: "Access requests" };
+export const metadata: Metadata = { title: "My requests" };
 const STATE = { pending: ["info", Hourglass, "Waiting"], approved: ["good", CircleCheck, "Approved"], declined: ["quiet", CircleX, "Declined"] } as const;
 
 export default async function RequestsPage() {
@@ -21,9 +21,9 @@ export default async function RequestsPage() {
   const t = translator("en");
   return (
     <>
-      <PageHeader title="Access requests" lead="What you asked candidates for, and what they answered. They may share fewer details than you asked for." />
-      {list.length === 0 ? <EmptyState icon={KeyRound} title="No requests" action={<Button asChild><Link href="/employer/discover"><T>Discover candidates</T></Link></Button>}><T>Open a card to ask for identity details.</T></EmptyState> : (
-        <ul className="divide-y rounded-lg border">
+      <PageHeader title="My requests" lead="What you asked candidates to share, and what they answered. They may share less than you asked for." />
+      {list.length === 0 ? <EmptyState icon={KeyRound} title="No requests yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Found a card you like? Open it and ask for the name or email.</T></EmptyState> : (
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-soft">
           {list.map((r) => {
             const [tone, icon, label] = STATE[r.status];
             return (

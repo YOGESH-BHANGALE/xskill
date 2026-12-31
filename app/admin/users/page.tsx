@@ -23,7 +23,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
     <>
       <PageHeader title="Users and roles" lead="Reviewer and administrator roles can only be given here. Nobody can choose them when registering." />
       <AdminSearch action="/admin/users" value={q} label="Email or reference" />
-      <div className="rounded-lg border">
+      <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader><TableRow><TableHead><T>User</T></TableHead><TableHead><T>Roles</T></TableHead><TableHead><T>Organisation</T></TableHead><TableHead><T>Status</T></TableHead><TableHead><T>Joined</T></TableHead><TableHead><span className="sr-only"><T>Action</T></span></TableHead></TableRow></TableHeader>
           <TableBody>

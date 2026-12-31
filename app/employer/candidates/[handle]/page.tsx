@@ -22,7 +22,7 @@ export default async function CandidatePage({ params }: PageProps<"/employer/can
   const skills = [...new Set(c.cards.filter((k) => k.status === "signed").flatMap((k) => k.skillSlugs))];
   return (
     <>
-      <PageHeader back={{ href: "/employer/discover", label: "Discover candidates" }} title={<span className="font-mono">{c.handle}</span>} lead={c.headline ?? undefined} actions={c.isDemo && <DemoTag />} />
+      <PageHeader back={{ href: "/employer/discover", label: "Find people" }} title={<span className="font-mono">{c.handle}</span>} lead={c.headline ?? "The name is hidden. This code stands for the candidate."} actions={c.isDemo && <DemoTag />} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <Panel title="Cards you can see" bodyClassName="p-0">
           <ul className="divide-y">
@@ -33,7 +33,7 @@ export default async function CandidatePage({ params }: PageProps<"/employer/can
                   <p lang="en" className="mt-1.5 max-w-prose text-sm">{k.claim}</p>
                   <p className="mt-2 text-sm text-muted-foreground"><T>{`${plural(k.evidenceCount, "evidence event")} · version ${k.version} · signed ${formatDate(k.signedAt)}`}</T></p>
                 </div>
-                <Button asChild size="sm"><Link href={`/employer/cards/${k.cardId}`} aria-label={`Verify ${k.title}`}><T>Verify</T></Link></Button>
+                <Button asChild><Link href={`/employer/cards/${k.cardId}`} aria-label={`Open card: ${k.title}`}><T>Open card</T></Link></Button>
               </li>
             ))}
           </ul>

@@ -19,7 +19,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
     <>
       <PageHeader title="Audit log" lead="Entries can be added but never changed or removed. They hold references, not personal details." />
       <AdminSearch action="/admin/audit" value={q} label="Action, such as card.signed" />
-      <div className="rounded-lg border">
+      <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader><TableRow><TableHead><T>When</T></TableHead><TableHead><T>Action</T></TableHead><TableHead><T>By</T></TableHead><TableHead><T>Subject</T></TableHead><TableHead><T>Details</T></TableHead></TableRow></TableHeader>
           <TableBody>

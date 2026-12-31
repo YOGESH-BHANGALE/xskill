@@ -34,7 +34,7 @@ export function GitHubPanel({ login }: { login: string | null }) {
     );
   }
   return (
-    <Panel title="Connect GitHub" description="Use real work from public repositories you own.">
+    <Panel title="Use my GitHub" description="Real work from public repositories you own.">
       {!proof ? (
         <form className="flex max-w-md flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void run(PATH, { body: { login: name, step: "start" } }, { refresh: false, onSuccess: setProof }); }}>
           <div className="min-w-0 flex-1 basis-56 space-y-1.5"><Label htmlFor="github-login"><T>GitHub username</T></Label><Input id="github-login" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={39} required /></div>

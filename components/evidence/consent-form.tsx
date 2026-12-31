@@ -1,13 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { PendingButton } from "@/components/shared/pending-button";
 import { EvidenceTimelineSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
 import { useTranslator } from "@/lib/i18n/client";
 import { EVENT_TYPES, PURPOSES, type EventType, type Purpose } from "@/types/domain";
@@ -26,7 +24,7 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
   if (pending && processing) {
     return (
       <div role="status">
-        <p className="mb-5 flex items-center gap-2.5 font-medium text-ink"><LoaderCircle className="size-4 animate-spin text-primary" aria-hidden /><T>Reading the agreed events, drafting claims and running checks</T></p>
+        <p className="mb-5 flex items-center gap-2.5 font-medium text-ink"><LoaderCircle className="size-4 animate-spin text-primary" aria-hidden /><T>Looking for skills in your work. This takes a few seconds.</T></p>
         <EvidenceTimelineSkeleton />
       </div>
     );
@@ -35,34 +33,45 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
     <form method="post" className="space-y-7" onSubmit={(e) => {
       e.preventDefault();
       setProcessing(true);
-      void run(path, { body: { granted: true, purpose, eventTypes: types } }, { success: "Session processed", onError: () => setProcessing(false) });
+      window.scrollTo({ top: 0 }); // the result appears at the top of the page
+      void run(path, { body: { granted: true, purpose, eventTypes: types } }, { success: "Finished. Your result is ready.", onError: () => setProcessing(false) });
     }}>
-      <div className="max-w-xs space-y-1.5">
-        <Label htmlFor="purpose">{t("consent.purpose")}</Label>
-        <Select value={purpose} onValueChange={(v) => setPurpose(v as Purpose)}>
-          <SelectTrigger id="purpose" className="w-full"><SelectValue placeholder={<T>Choose a purpose</T>} /></SelectTrigger>
-          <SelectContent>{PURPOSES.map((p) => <SelectItem key={p} value={p}>{t(`purpose.${p}`)}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>
       <fieldset>
-        <legend className="text-sm font-medium">{t("consent.types")}</legend>
-        <div className="mt-2 grid gap-x-8 md:grid-cols-2">
-          {EVENT_TYPES.map((type) => (
-            <label key={type} className="flex cursor-pointer gap-3 border-t py-3">
-              <Checkbox className="mt-1" checked={types.includes(type)} onCheckedChange={(on) => setTypes((cur) => (on === true ? [...cur, type] : cur.filter((x) => x !== type)))} aria-label={t(`event.${type}`)} />
-              <span><span className="block text-sm font-medium text-ink">{t(`event.${type}`)}</span><span className="block text-sm text-muted-foreground">{t(`eventHelp.${type}`)}</span></span>
+        <legend className="font-semibold text-ink">{t("consent.purpose")}</legend>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PURPOSES.map((p) => (
+            <label key={p} className="flex cursor-pointer items-center gap-3 rounded-md border border-input bg-background px-4 py-3 text-sm font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+              <input type="radio" name={`purpose-${sessionId}`} className="size-4 accent-primary outline-none" checked={purpose === p} onChange={() => setPurpose(p)} />{t(`purpose.${p}`)}
             </label>
           ))}
         </div>
       </fieldset>
+      <div>
+        <h3 className="font-semibold text-ink">{t("consent.types")}</h3>
+        <ul className="mt-3 flex flex-wrap gap-2">{EVENT_TYPES.filter((x) => types.includes(x)).map((x) => <li key={x} className="flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-sm text-primary"><Check className="size-3.5" aria-hidden />{t(`event.${x}`)}</li>)}</ul>
+        <p className="mt-3 text-sm text-muted-foreground"><T>Never your code, file names, messages or commands.</T></p>
+        <details className="mt-3">
+          <summary className="w-fit cursor-pointer rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"><T>Change what is read</T></summary>
+          <fieldset className="mt-3 grid gap-x-8 md:grid-cols-2">
+            <legend className="sr-only">{t("consent.types")}</legend>
+            {EVENT_TYPES.map((type) => (
+              <label key={type} className="flex cursor-pointer gap-3 border-t py-3">
+                <Checkbox className="mt-1" checked={types.includes(type)} onCheckedChange={(on) => setTypes((cur) => (on === true ? [...cur, type] : cur.filter((x) => x !== type)))} aria-label={t(`event.${type}`)} />
+                <span><span className="block text-sm font-medium text-ink">{t(`event.${type}`)}</span><span className="block text-sm text-muted-foreground">{t(`eventHelp.${type}`)}</span></span>
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      </div>
       <label className="flex cursor-pointer gap-3 rounded-md border border-input bg-surface p-4">
         <Checkbox className="mt-1 bg-background" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} aria-label={t("consent.agree")} />
         <span>{t("consent.agree")}</span>
       </label>
       <div className="flex flex-wrap gap-3">
-        <PendingButton type="submit" pending={pending} disabled={!agreed || !purpose || types.length === 0}>{t("consent.start")}</PendingButton>
-        {canDecline && <Button type="button" variant="outline" disabled={pending} onClick={() => run(path, { body: { granted: false } }, { success: t("consent.declined") })}>{t("consent.decline")}</Button>}
+        <PendingButton type="submit" size="lg" pending={pending} disabled={!agreed || !purpose || types.length === 0}>{t("consent.start")}</PendingButton>
+        {canDecline && <Button type="button" size="lg" variant="outline" disabled={pending} onClick={() => run(path, { body: { granted: false } }, { success: t("consent.declined") })}>{t("consent.decline")}</Button>}
       </div>
+      {(!agreed || !purpose || types.length === 0) && <p className="-mt-4 text-sm text-muted-foreground"><T>{types.length === 0 ? "Choose at least one thing Xskill may read." : "Choose a purpose and tick the box to continue."}</T></p>}
     </form>
   );
 }

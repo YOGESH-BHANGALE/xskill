@@ -12,6 +12,7 @@ import { isUuid } from "@/lib/ids";
 import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { skillNames } from "@/lib/skill-names";
 import { userClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 import { verifyCard } from "@/services/verification/service";
 import { T } from "@/lib/i18n/text";
 
@@ -34,12 +35,13 @@ export default async function VerifyCardPage({ params, searchParams }: PageProps
   // The same answer for a wrong ID, a revoked link and a card the viewer may not see.
   if (!v) return <Message title="No card is available at this address" body="The link may be incomplete, expired or revoked. Ask the candidate for a new one. This says nothing about the candidate or their skills." />;
   const shared = v.card.viewerHasGrant && v.card.sharedFields.length > 0;
+  const recruiter = actor?.roles.includes("recruiter");
   return (
-    <>
+    <div className={cn(!recruiter && "mx-auto max-w-3xl")}>
       <div className="no-print mb-4 flex justify-end"><PrintButton /></div>
       <VerificationView v={v} identity={shared ? "Shared with your organisation" : "Hidden"} skillNames={await skillNames(await userClient())}>
-        {actor?.roles.includes("recruiter") && <Panel title="Your organisation"><p className="mb-4 text-sm text-muted-foreground"><T>{shared ? "The candidate shared identity details with you." : "The candidate has not shared identity details with you."}</T></p><Button asChild className="w-full"><Link href={`/employer/cards/${cardId}`}><T>Open in workspace</T></Link></Button></Panel>}
+        {recruiter && <Panel title="Your organisation"><p className="mb-4 text-sm text-muted-foreground"><T>{shared ? "The candidate shared identity details with you." : "The candidate has not shared identity details with you."}</T></p><Button asChild className="w-full"><Link href={`/employer/cards/${cardId}`}><T>Open in workspace</T></Link></Button></Panel>}
       </VerificationView>
-    </>
+    </div>
   );
 }

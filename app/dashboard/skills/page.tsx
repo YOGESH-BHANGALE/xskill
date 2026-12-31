@@ -23,7 +23,7 @@ export default async function SkillsPage() {
       {skills.length === 0 ? (
         <EmptyState icon={Tags} title={t("skills.empty")} action={<Button asChild><Link href="/dashboard/sessions">{t("next.process.action")}</Link></Button>}>{t("skills.emptyBody")}</EmptyState>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {skills.map((s) => (
             <li key={s.slug} className="grid gap-x-6 gap-y-3 px-5 py-5 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
               <div>

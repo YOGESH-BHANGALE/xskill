@@ -24,7 +24,7 @@ export default async function EmployerCardPage({ params }: PageProps<"/employer/
   return (
     <>
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/employer/discover" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><T>Discover candidates</T></Link>
+        <Link href="/employer/discover" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><T>Find people</T></Link>
         <Button asChild variant="outline" size="sm"><Link href={`/employer/compare?a=${id}`}><Columns2 aria-hidden /><T>Compare</T></Link></Button>
       </div>
       <VerificationView v={v} identity={shared.length ? "Shared with your organisation" : "Hidden"} skillNames={names}>
