@@ -81,3 +81,13 @@ for (const [who, paths] of Object.entries(PAGES)) {
     }
   });
 }
+
+test("wide tables can be scrolled with the keyboard on a phone", async ({ browser }) => {
+  const { page } = await signInDemo(browser, "Administrator");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/admin/users", "/admin/audit", "/admin/categories", "/admin/reviewers"]) {
+    await page.goto(path);
+    await expect(page.getByRole("group", { name: "Table, scrollable" }).first()).toBeVisible();
+    await expectAccessible(page);
+  }
+});

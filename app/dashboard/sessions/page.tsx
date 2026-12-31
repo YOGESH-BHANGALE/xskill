@@ -26,7 +26,7 @@ export default async function SessionsPage() {
   const first = sessions.length === 0;
   const demo = synthetic && !hasDemo && (
     <Panel title="Try with a demo" description="No work of your own needed.">
-      <p className="text-sm text-muted-foreground"><T>Three invented work sessions, clearly labelled as demo. The quickest way to see how a card is made.</T></p>
+      <p className="text-sm text-muted-foreground"><T>Four invented work sessions, clearly labelled as demo. The quickest way to see how a card is made.</T></p>
       <ActionButton className="mt-5" path="/api/sessions" body={{ sourceId: synthetic.id }} success="Demo work added">{t("sessions.add")}</ActionButton>
     </Panel>
   );

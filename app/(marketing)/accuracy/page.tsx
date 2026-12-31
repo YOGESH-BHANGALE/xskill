@@ -23,14 +23,14 @@ function Results({ e, t }: { e: Evaluation; t: Translate }) {
       <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-y py-6 lg:grid-cols-4">
         {facts.map(([label, value]) => <div key={label} className="flex flex-col-reverse justify-end"><dt className="mt-1 text-sm text-muted-foreground"><T>{label}</T></dt><dd className="text-2xl font-semibold tracking-tight text-ink"><T>{value}</T></dd></div>)}
       </dl>
-      <div className="mt-8 overflow-x-auto rounded-lg border bg-card *:data-[slot=table-container]:overflow-visible" tabIndex={0} role="region" aria-label="Table, scrollable">
+      <div className="mt-8 rounded-lg border bg-card">
         <Table>
           <TableHeader><TableRow><TableHead><T>Session</T></TableHead><TableHead><T>Length</T></TableHead><TableHead><T>Expected</T></TableHead><TableHead><T>Result</T></TableHead><TableHead><T>Correct</T></TableHead></TableRow></TableHeader>
           <TableBody>
             {e.results.map((r) => (
               <TableRow key={r.name}>
                 <TableCell className="min-w-56 whitespace-normal"><span className="block font-medium text-ink"><T>{r.name}</T></span><span className="block text-sm text-muted-foreground"><T>{r.about}</T></span></TableCell>
-                <TableCell><T>{`${r.minutes} min`}</T></TableCell>
+                <TableCell className="whitespace-nowrap"><T>{`${r.minutes} min`}</T></TableCell>
                 <TableCell><OutcomeStatus outcome={r.expected} t={t} /></TableCell>
                 <TableCell><OutcomeStatus outcome={r.got} t={t} /></TableCell>
                 <TableCell>{r.correct ? <span className="inline-flex items-center gap-1.5 text-primary"><Check className="size-4" aria-hidden /><T>Yes</T></span> : <span className="inline-flex items-center gap-1.5 text-destructive"><X className="size-4" aria-hidden /><T>No</T></span>}</TableCell>

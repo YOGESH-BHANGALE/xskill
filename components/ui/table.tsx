@@ -2,11 +2,17 @@
 
 import * as React from "react"
 import { cn } from "cn"
+import { useTr } from "@/lib/i18n/text"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const tr = useTr()
   return (
+    // Focusable, so that a wide table can be scrolled with the keyboard on a small screen.
     <div
       data-slot="table-container"
+      tabIndex={0}
+      role="group"
+      aria-label={tr("Table, scrollable")}
       className="relative w-full overflow-x-auto"
     >
       <table

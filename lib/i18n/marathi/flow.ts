@@ -31,7 +31,7 @@ export const flowText: Record<string, string> = {
   "How often your cards were checked, and what the evidence showed.": "तुमची कार्डे किती वेळा तपासली गेली आणि पुराव्यातून काय दिसले.",
   "Try with a demo": "डेमोसह करून पहा",
   "No work of your own needed.": "स्वतःच्या कामाची गरज नाही.",
-  "Three invented work sessions, clearly labelled as demo. The quickest way to see how a card is made.": "तीन काल्पनिक कामे, डेमो असे स्पष्ट लिहिलेली. कार्ड कसे बनते हे पाहण्याचा सर्वात जलद मार्ग.",
+  "Four invented work sessions, clearly labelled as demo. The quickest way to see how a card is made.": "चार काल्पनिक कामे, डेमो असे स्पष्ट लिहिलेली. कार्ड कसे बनते हे पाहण्याचा सर्वात जलद मार्ग.",
   "Demo work added": "डेमो काम जोडले",
   "How would you like to start?": "तुम्हाला कशी सुरुवात करायची आहे?",
   "See result": "निकाल पहा",
