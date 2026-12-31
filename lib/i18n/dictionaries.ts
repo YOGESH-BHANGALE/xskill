@@ -6,7 +6,7 @@ import type { Locale } from "@/types/domain";
  * test names and signatures are data, so they never pass through here.
  */
 const en = {
-  "nav.overview": "Home",
+  "nav.overview": "Overview",
   "nav.sessions": "My work",
   "nav.evidence": "Evidence",
   "nav.skills": "My skills",
@@ -60,7 +60,7 @@ const en = {
   "purpose.internship": "Internship",
   "purpose.freelance_work": "Freelance work",
   "purpose.personal_record": "Personal record",
-  "overview.title": "Your skill card in three steps",
+  "overview.title": "Overview",
   "overview.sessions": "My work",
   "overview.processed": "Processed",
   "overview.cards": "Skill cards",
@@ -139,7 +139,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const mr: Record<MessageKey, string> = {
-  "nav.overview": "मुख्यपृष्ठ",
+  "nav.overview": "आढावा",
   "nav.sessions": "माझे काम",
   "nav.evidence": "पुरावे",
   "nav.skills": "माझी कौशल्ये",
@@ -193,7 +193,7 @@ const mr: Record<MessageKey, string> = {
   "purpose.internship": "इंटर्नशिप",
   "purpose.freelance_work": "फ्रीलान्स काम",
   "purpose.personal_record": "वैयक्तिक नोंद",
-  "overview.title": "तीन पायऱ्यांत तुमचे कौशल्य कार्ड",
+  "overview.title": "आढावा",
   "overview.sessions": "माझे काम",
   "overview.processed": "प्रक्रिया पूर्ण",
   "overview.cards": "कौशल्य कार्डे",

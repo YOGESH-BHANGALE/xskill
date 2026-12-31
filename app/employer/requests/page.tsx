@@ -23,7 +23,7 @@ export default async function RequestsPage() {
     <>
       <PageHeader title="My requests" lead="What you asked candidates to share, and what they answered. They may share less than you asked for." />
       {list.length === 0 ? <EmptyState icon={KeyRound} title="No requests yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Found a card you like? Open it and ask for the name or email.</T></EmptyState> : (
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-soft">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {list.map((r) => {
             const [tone, icon, label] = STATE[r.status];
             return (

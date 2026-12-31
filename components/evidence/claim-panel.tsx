@@ -18,7 +18,7 @@ export function ClaimPanel({ claim, t, defaultExpiry, caseId }: { claim: ClaimDe
   const narrowed = claim.claim_text !== claim.drafted_text;
   const waiting = claim.outcome === "needs_context" && claim.context_status !== "provided";
   return (
-    <article className="overflow-hidden rounded-lg border bg-card shadow-soft" aria-label={claim.title}>
+    <article className="overflow-hidden rounded-lg border bg-card" aria-label={claim.title}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
         <h2 className="text-lg font-semibold tracking-tight"><T>{claim.title}</T></h2>
         <OutcomeStatus outcome={claim.outcome} t={t} />
@@ -42,7 +42,7 @@ export function ClaimPanel({ claim, t, defaultExpiry, caseId }: { claim: ClaimDe
         {claim.outcome === "flagged" && claim.context_status === "none" && <ContextForm claimId={claim.id} canDecline={false} />}
       </div>
       {(card || caseId || claim.outcome !== "rejected") && (
-        <div className="flex flex-wrap gap-2 items-center border-t bg-mint px-5 py-4">
+        <div className="flex flex-wrap gap-2 items-center border-t bg-surface px-5 py-4">
           {card ? <Button asChild><Link href={`/dashboard/cards/${card.id}`}><T>Open card</T></Link></Button> : claim.outcome !== "rejected" && <CreateCardButton claimId={claim.id} defaultExpiry={defaultExpiry} supported={claim.outcome === "supported"} label={t("cards.create")} />}
           {caseId && <Button asChild variant="outline"><Link href={`/dashboard/reviews/${caseId}`}><T>Open review</T></Link></Button>}
         </div>

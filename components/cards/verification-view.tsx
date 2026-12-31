@@ -16,12 +16,12 @@ const BANNER = { good: "border-primary/30 bg-primary-soft text-primary", warn: "
 
 const ICON = { good: "bg-primary text-white", warn: "bg-gold text-white", bad: "bg-destructive text-white", info: "bg-cyan text-white", quiet: "bg-ink text-white" };
 /** Closed detail still belongs on paper. */
-const PRINT = "shadow-soft print:[&::details-content]:[content-visibility:visible]";
+const PRINT = "print:[&::details-content]:[content-visibility:visible]";
 
 export function ResultBanner({ v }: { v: Verification }) {
   const r = RESULTS[v.result];
   return (
-    <section aria-label="Verification result" data-result={v.result} className={cn("flex flex-wrap items-center gap-x-5 gap-y-4 rounded-lg border p-5 shadow-soft sm:p-7", BANNER[r.tone])}>
+    <section aria-label="Verification result" data-result={v.result} className={cn("flex flex-wrap items-center gap-x-5 gap-y-4 rounded-lg border p-5 sm:p-7", BANNER[r.tone])}>
       <span className={cn("grid size-14 shrink-0 place-items-center rounded-full sm:size-16", ICON[r.tone])}><r.icon className="size-7 sm:size-8" aria-hidden /></span>
       <div className="min-w-0 flex-1 basis-56"><h1 className="text-2xl font-semibold tracking-tight text-inherit sm:text-3xl"><T>{r.label}</T></h1><p className="mt-1 max-w-prose text-foreground sm:text-lg"><T>{r.detail}</T></p><p className="mt-2 text-sm text-foreground/80"><T>{`Checked ${formatDateTime(v.verifiedAt)} in ${v.durationMs} ms`}</T></p></div>
       {v.card.isDemo && <DemoTag />}
@@ -32,7 +32,7 @@ export function ResultBanner({ v }: { v: Verification }) {
 /** What a check can and cannot tell. Always in view, whatever the result. */
 function Meaning() {
   return (
-    <section aria-label="What this proves" className="grid gap-x-8 gap-y-5 rounded-lg border bg-card p-5 shadow-soft sm:grid-cols-2 sm:p-6">
+    <section aria-label="What this proves" className="grid gap-x-8 gap-y-5 rounded-lg border bg-card p-5 sm:grid-cols-2 sm:p-6">
       <div className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /><div><h2 className="font-semibold"><T>What a valid card proves</T></h2><p className="mt-1 text-muted-foreground"><T>The record is unchanged since it was signed.</T></p></div></div>
       <div className="flex gap-3"><Info className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden /><div><h2 className="font-semibold"><T>What it does not prove</T></h2><p className="mt-1 text-muted-foreground"><T>Who did the work, or that every event was honest.</T></p></div></div>
     </section>
@@ -56,7 +56,7 @@ export function VerificationView({ v, identity, skillNames, children }: { v: Ver
               </div>
               <Meaning />
               {!broken && (
-                <section className="rounded-lg border bg-card p-5 shadow-soft sm:p-6">
+                <section className="rounded-lg border bg-card p-5 sm:p-6">
                   <h2 className="text-lg font-semibold tracking-tight"><T>Why this skill is claimed</T></h2>
                   <div className="mt-4"><Completeness checks={p.checks} /></div>
                   <p className="mt-4 text-sm text-muted-foreground"><T>{p.humanReviewed ? "A human reviewer also assessed this claim." : "These checks were made by fixed rules. No human review was needed."}</T></p>
@@ -67,7 +67,7 @@ export function VerificationView({ v, identity, skillNames, children }: { v: Ver
             </>
           ) : (
             <>
-              <Panel title={card.title} className="shadow-soft">
+              <Panel title={card.title}>
                 <p className="max-w-prose"><T>{v.result === "review_pending" ? "The checks noticed something a person should look at. That is a question, not a finding against the candidate." : v.result === "evidence_incomplete" ? "The candidate has been asked for the missing item. Until then no claim is shown here as fact." : "Nothing has been signed for this card, so there is nothing to verify."}</T></p>
               </Panel>
               <Meaning />

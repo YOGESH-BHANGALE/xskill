@@ -1,4 +1,4 @@
-import { Bell, Building2, ClipboardList, Columns2, FileCheck2, Fingerprint, FolderOpen, Gauge, Gavel, History, House, Inbox, KeyRound, ListTree, Plug, ScrollText, Search, Settings, Share2, ShieldCheck, Sparkles, Tags, UserRound, UserSearch, Users, type LucideIcon } from "lucide-react";
+import { Bell, Building2, ClipboardList, Columns2, FileCheck2, Fingerprint, FolderOpen, Gauge, Gavel, History, Inbox, KeyRound, LayoutDashboard, ListTree, Plug, ScrollText, Search, Settings, Share2, ShieldCheck, Sparkles, Tags, UserRound, UserSearch, Users, type LucideIcon } from "lucide-react";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
 import type { Role } from "@/types/domain";
 
@@ -9,7 +9,7 @@ export interface NavGroup { title: { key: MessageKey } | { label: string } | nul
 export const NAV: Record<Role, NavGroup[]> = {
   candidate: [
     { title: null, items: [
-      { href: "/dashboard", key: "nav.overview", icon: House, exact: true },
+      { href: "/dashboard", key: "nav.overview", icon: LayoutDashboard, exact: true },
       { href: "/dashboard/sessions", key: "nav.sessions", icon: FolderOpen },
       { href: "/dashboard/cards", key: "nav.cards", icon: FileCheck2 },
       { href: "/dashboard/sharing", key: "nav.sharing", icon: Share2 },
@@ -26,7 +26,7 @@ export const NAV: Record<Role, NavGroup[]> = {
   ],
   recruiter: [
     { title: null, items: [
-      { href: "/employer", label: "Home", icon: House, exact: true },
+      { href: "/employer", label: "Overview", icon: LayoutDashboard, exact: true },
       { href: "/employer/discover", label: "Find people", icon: Search },
       { href: "/employer/shared", label: "Shared with me", icon: Inbox },
       { href: "/employer/requests", label: "My requests", icon: KeyRound },

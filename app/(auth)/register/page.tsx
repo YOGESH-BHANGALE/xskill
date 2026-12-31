@@ -12,8 +12,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
   if (actor) redirect(homeFor(actor));
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight"><T>Create your account</T></h1>
-      <p className="mt-2 mb-7 text-muted-foreground"><T>Then we take you to the first step.</T></p>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight"><T>Create your account</T></h1>
       {(await googleReady()) && <GoogleLogin />}
       <RegisterForm role={(await searchParams).role === "recruiter" ? "recruiter" : "candidate"} />
     </>

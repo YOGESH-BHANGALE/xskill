@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BadgeCheck, Search } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
@@ -65,8 +64,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError: boole
       <Field id="email" label="Email" error={e.email?.message}>{(p) => <Input {...p} type="email" autoComplete="email" {...form.register("email")} />}</Field>
       <Field id="password" label="Password" error={e.password?.message}>{(p) => <Input {...p} type="password" autoComplete="current-password" {...form.register("password")} />}</Field>
       <PendingButton type="submit" size="lg" className="w-full" pending={pending}><T>Sign in</T></PendingButton>
-      <p className="text-center text-sm"><Link href="/forgot-password" className={link}><T>Forgot password</T></Link></p>
-      <p className="border-t pt-5 text-center text-sm text-muted-foreground"><T>New here? </T><Link href="/register" className={link}><T>Create an account</T></Link></p>
+      <p className="flex justify-between text-sm"><Link href="/forgot-password" className={link}><T>Forgot password</T></Link><Link href="/register" className={link}><T>Create an account</T></Link></p>
     </form>
   );
 }
@@ -80,22 +78,21 @@ export function RegisterForm({ role }: { role: "candidate" | "recruiter" }) {
       <FormMessage result={result} />
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium"><T>I want to</T></legend>
-        <div className="grid grid-cols-2 gap-3">
-          {([["candidate", "Show my skills", "Candidate", BadgeCheck], ["recruiter", "Find people", "Recruiter", Search]] as const).map(([value, label, sub, Icon]) => (
-            <label key={value} className="cursor-pointer rounded-lg border border-input bg-background p-3.5 transition-colors hover:border-primary/50 has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+        <div className="grid grid-cols-2 gap-2">
+          {([["candidate", "Show my skills", "Candidate"], ["recruiter", "Find and verify", "Recruiter"]] as const).map(([value, label, sub]) => (
+            <label key={value} className="cursor-pointer rounded-md border border-input px-3 py-2.5 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
               <input type="radio" value={value} className="sr-only" {...form.register("role")} />
-              <Icon className="mb-2 size-5 text-primary" aria-hidden />
-              <span className="block font-medium text-ink"><T>{label}</T></span>
+              <span className="block text-sm font-medium text-ink"><T>{label}</T></span>
               <span className="block text-sm text-muted-foreground"><T>{sub}</T></span>
             </label>
           ))}
         </div>
       </fieldset>
-      <Field id="fullName" label="Full name" hint="Kept private. It is never shown on your card." error={e.fullName?.message}>{(p) => <Input {...p} autoComplete="name" {...form.register("fullName")} />}</Field>
+      <Field id="fullName" label="Full name" hint="Stored privately. It never appears on a skill card." error={e.fullName?.message}>{(p) => <Input {...p} autoComplete="name" {...form.register("fullName")} />}</Field>
       <Field id="email" label="Email" error={e.email?.message}>{(p) => <Input {...p} type="email" autoComplete="email" {...form.register("email")} />}</Field>
       <Field id="password" label="Password" hint="At least 10 characters." error={e.password?.message}>{(p) => <Input {...p} type="password" autoComplete="new-password" {...form.register("password")} />}</Field>
       <PendingButton type="submit" size="lg" className="w-full" pending={pending}><T>Create account</T></PendingButton>
-      <p className="border-t pt-5 text-center text-sm text-muted-foreground"><T>Already registered? </T><Link href="/login" className={link}><T>Sign in</T></Link></p>
+      <p className="text-sm text-muted-foreground"><T>Already registered? </T><Link href="/login" className={link}><T>Sign in</T></Link></p>
     </form>
   );
 }
@@ -134,7 +131,7 @@ export function DemoLogins({ accounts, className }: { accounts: { key: DemoKey; 
   return (
     <div className={className}>
       <FormMessage result={result} />
-      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+      <ul className="divide-y rounded-lg border bg-card">
         {accounts.map((a) => (
           <li key={a.key}>
             <button type="button" disabled={pending} data-demo={a.label}

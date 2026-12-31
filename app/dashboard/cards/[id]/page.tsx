@@ -63,7 +63,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
       <Journey current={signed ? (links.length > 0 ? 3 : 2) : 1} className="mb-8 max-w-xl" />
       <div className="space-y-6">
         {active && (
-          <section aria-label="Your approval" className="rounded-lg border border-primary/30 bg-mint p-5 sm:p-6">
+          <section aria-label="Your approval" className="rounded-lg border border-cyan/30 bg-cyan-soft p-5 sm:p-6">
             <h2 className="text-xl font-semibold tracking-tight"><T>{row.status === "draft" ? "Read your card. Is it right?" : "Approved. Now sign it"}</T></h2>
             <p className="mt-1 mb-4 text-sm text-foreground">
               <T>{content.outcome !== "supported" ? "The claim is not supported by its evidence yet, so this draft cannot be approved." : row.status === "draft" ? "If everything below is correct, approve and sign it. After signing, this version can never be changed." : "Signing fixes every field shown here. A later correction becomes a new version."}</T>
@@ -73,7 +73,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/das
           </section>
         )}
         {card.status === "signed" && (
-          <section aria-label="Share your card" className="rounded-lg border border-primary/30 bg-mint p-5 sm:p-6">
+          <section aria-label="Share your card" className="rounded-lg border border-cyan/30 bg-cyan-soft p-5 sm:p-6">
             <h2 className="text-xl font-semibold tracking-tight"><T>Share your card</T></h2>
             <p className="mt-1 mb-5"><T>Make a link and send it to anyone. They see the card, not your name.</T></p>
             <ShareLinkForm key={links.length} cardId={id} initialLabel={tr(`Link ${links.length + 1}`)} />

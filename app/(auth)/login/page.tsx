@@ -15,15 +15,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (actor) redirect(homeFor(actor));
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight"><T>Sign in to Xskill</T></h1>
-      <p className="mt-2 mb-7 text-muted-foreground"><T>Good to see you again.</T></p>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight"><T>Sign in to Xskill</T></h1>
       {error === "google" && <p role="alert" className="mb-5 rounded-md border border-destructive/25 bg-destructive-soft px-3 py-2.5 text-sm text-destructive"><T>Google sign-in was not completed. Try again.</T></p>}
       {(await googleReady()) && <GoogleLogin next={typeof next === "string" ? next : undefined} />}
       <LoginForm next={typeof next === "string" ? next : undefined} linkError={error === "link"} />
       {isDemoMode() && (
         <section className="mt-10 border-t pt-6">
-          <h2 className="font-semibold"><T>Just looking around?</T></h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground"><T>Open a demo account with one click. The people and data are invented.</T></p>
+          <h2 className="text-sm font-semibold"><T>Demo accounts</T></h2>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground"><T>Synthetic people and data. Select one to sign in.</T></p>
           <DemoLogins accounts={(Object.keys(DEMO_ACCOUNTS) as DemoKey[]).map((key) => ({ key, label: DEMO_ACCOUNTS[key].label, about: DEMO_ACCOUNTS[key].about }))} />
         </section>
       )}

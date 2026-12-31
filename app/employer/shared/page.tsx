@@ -22,7 +22,7 @@ export default async function SharedPage() {
     <>
       <PageHeader title="Shared with me" lead="Cards that candidates opened for your organisation, and what each one lets you see." />
       {cards.length === 0 ? <EmptyState icon={Inbox} title="Nothing shared yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>When a candidate gives you access, the card appears here. You can find a card and ask.</T></EmptyState> : (
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-soft">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {cards.map((c) => (
             <li key={c.grant_id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-5">
               <div className="min-w-0 flex-1 basis-64">

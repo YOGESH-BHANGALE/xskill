@@ -48,7 +48,7 @@ export function ConsentForm({ sessionId, initialPurpose, initialTypes, canDeclin
       </fieldset>
       <div>
         <h3 className="font-semibold text-ink">{t("consent.types")}</h3>
-        <ul className="mt-3 flex flex-wrap gap-2">{EVENT_TYPES.filter((x) => types.includes(x)).map((x) => <li key={x} className="flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-sm text-primary"><Check className="size-3.5" aria-hidden />{t(`event.${x}`)}</li>)}</ul>
+        <ul className="mt-3 flex flex-wrap gap-2">{EVENT_TYPES.filter((x) => types.includes(x)).map((x) => <li key={x} className="flex items-center gap-1.5 rounded-sm bg-primary-soft px-3 py-1 text-sm text-primary"><Check className="size-3.5" aria-hidden />{t(`event.${x}`)}</li>)}</ul>
         <p className="mt-3 text-sm text-muted-foreground"><T>Never your code, file names, messages or commands.</T></p>
         <details className="mt-3">
           <summary className="w-fit cursor-pointer rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"><T>Change what is read</T></summary>

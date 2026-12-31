@@ -22,7 +22,7 @@ export default async function VerifiedPage() {
     <>
       <PageHeader title="Verified cards" lead="Cards that were valid the last time you opened them. Check one again at any time." />
       {valid.length === 0 ? <EmptyState icon={ShieldCheck} title="Nothing verified yet" action={<Button asChild><Link href="/employer/discover"><T>Find people</T></Link></Button>}><T>Open any card and its signature is checked.</T></EmptyState> : (
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-soft">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {valid.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
               <div>

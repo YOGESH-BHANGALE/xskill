@@ -16,7 +16,6 @@
   --color-primary: var(--primary);
   --color-primary-foreground: #fff;
   --color-primary-soft: var(--primary-soft);
-  --color-mint: var(--mint);
   --color-secondary: var(--surface);
   --color-secondary-foreground: var(--foreground);
   --color-muted: var(--surface);
@@ -37,12 +36,11 @@
   --font-sans: var(--font-geist-sans), "Noto Sans Devanagari Variable", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "Noto Sans Devanagari Variable", ui-monospace, monospace;
   --font-heading: var(--font-sans);
-  --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-4xl: 8px;
-  --shadow-soft: 0 1px 2px rgb(13 27 42 / 0.04), 0 6px 20px -12px rgb(13 27 42 / 0.14);
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-4xl: 4px;
   --shadow-record: 0 1px 2px rgb(13 27 42 / 0.06), 0 12px 32px -12px rgb(13 27 42 / 0.18);
 }
 
@@ -51,11 +49,10 @@
   --foreground: #14222e;
   --ink: #0d1b2a;
   --ink-2: #16293c;
-  --surface: #f3f8f6;
+  --surface: #f4f7f7;
   --muted-foreground: #54646f;
   --primary: #0a7350;
-  --primary-soft: #e2f3eb;
-  --mint: #edf7f2;
+  --primary-soft: #e6f3ee;
   --cyan: #0b6478;
   --cyan-soft: #e5f1f4;
   --gold: #855700;

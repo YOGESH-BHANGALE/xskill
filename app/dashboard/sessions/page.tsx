@@ -38,7 +38,7 @@ export default async function SessionsPage() {
           <ul className="space-y-3">
             {sessions.map((s) => (
               <li key={s.id}>
-                <Link href={`/dashboard/sessions/${s.id}`} className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border bg-card px-5 py-4.5 shadow-soft transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary">
+                <Link href={`/dashboard/sessions/${s.id}`} className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border bg-card px-5 py-4.5 transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary">
                   <span className="min-w-0 flex-1 basis-72">
                     <span className="flex flex-wrap items-center gap-2"><span className="font-semibold text-ink"><T>{s.title}</T></span>{s.is_demo && <DemoTag label={t("common.demo")} hint={t("common.demoHint")} />}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground"><T>{s.task_summary}</T></span>
